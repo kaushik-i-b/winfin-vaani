@@ -1,0 +1,31 @@
+# secrets & data — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+var/
+recordings/
+models/*.onnx
+*.wav
+*.sqlite
+*.db
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+dist/
+build/
+# node
+node_modules/
+apps/web/dist/
+apps/web/test-results/
+apps/web/playwright-report/
+# misc
+.DS_Store
+coverage/
+htmlcov/

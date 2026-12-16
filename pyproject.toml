@@ -1,0 +1,77 @@
+[project]
+name = "winfin-vaani"
+version = "0.1.0"
+description = "Winfin Vaani - multilingual AI voice sales platform (modular monolith backend)"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.32",
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.6",
+  "sqlalchemy[asyncio]>=2.0.36,<2.1",
+  "asyncpg>=0.30",
+  "alembic>=1.14",
+  "redis>=5.2",
+  "temporalio>=1.8",
+  "httpx>=0.28",
+  "websockets>=13",
+  "openai>=1.60",
+  "google-genai>=1.0",
+  "pyjwt>=2.10",
+  "bcrypt>=4.2",
+  "cryptography>=44",
+  "numpy>=2.1",
+  "prometheus-client>=0.21",
+  "opentelemetry-api>=1.29",
+  "opentelemetry-sdk>=1.29",
+  "opentelemetry-exporter-otlp-proto-http>=1.29",
+  "reportlab>=4.2",
+  "python-multipart>=0.0.18",
+  "orjson>=3.10",
+]
+
+[project.optional-dependencies]
+vad = ["onnxruntime>=1.20"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.25",
+  "respx>=0.22",
+  "ruff>=0.8",
+  "mypy>=1.13",
+  "aiosqlite>=0.20",
+  "sarvamai>=0.1.50",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+  "packages/contracts/src/winfin_contracts",
+  "packages/financial-tools/src/winfin_financial",
+  "packages/compliance-engine/src/winfin_compliance",
+  "packages/audit-engine/src/winfin_audit",
+  "packages/conversation-engine/src/winfin_conversation",
+  "packages/voice-core/src/winfin_voice",
+  "packages/provider-adapters/src/winfin_providers",
+  "apps/api/src/winfin_api",
+  "apps/voice-worker/src/winfin_voice_worker",
+  "apps/workflow-worker/src/winfin_workflows",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests/unit", "tests/integration", "tests/contract"]
+markers = ["db: requires PostgreSQL (DATABASE_URL)"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+ignore = ["E501", "B008"]
