@@ -34,8 +34,12 @@ function reducer(s: LiveState, a: { kind: "reset" } | { kind: "open"; v: boolean
   switch (m.type) {
     case "snapshot": {
       const call = (m.call as CallSummary) ?? null;
+      const terminal = !!call && ["completed", "failed", "rejected"].includes(call.status);
       return {
         ...s, call, status: call?.status ?? (m.finalized ? "completed" : s.status),
+        // a call can finish before this socket connects (e.g. instant simulation): derive the end from the snapshot
+        ended: s.ended ?? (terminal ? { reason: call?.disposition ?? undefined, disposition: call?.disposition ?? undefined,
+                                        duration_s: call?.duration_s ?? undefined } : null),
         state: (m.state as CallState) ?? s.state, events: (m.events as AuditEvent[]) ?? s.events,
         transcript: (m.transcript as Utterance[]) ?? s.transcript, metrics: (m.turn_metrics as TurnMetric[]) ?? s.metrics,
       };

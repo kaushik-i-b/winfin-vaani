@@ -85,6 +85,8 @@ export type CallSummary = {
   connected_at?: string | null;
   stage?: string | null;
   providers?: Record<string, string>;
+  disposition?: string | null;
+  duration_s?: number | null;
 };
 
 export type TurnMetric = {

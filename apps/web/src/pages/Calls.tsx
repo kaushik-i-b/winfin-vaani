@@ -95,7 +95,7 @@ export function CallDetail() {
         <Stat label="Disposition" value={<StatusPill value={d.call.disposition ?? d.call.status} />} sub={dt(d.call.started_at)} />
         <Stat label="Duration" value={dur(d.call.duration_s)} sub={`${langName(d.call.language_initial)} → ${langName(d.call.language_final)}`} />
         <Stat label="Estimated cost" value={inr(d.call.metrics?.estimated_cost_inr, 2)} sub={d.call.metrics?.pricing_placeholder ? "placeholder pricing" : "configured pricing"} />
-        <Stat label="Audit chain" value={verify.data ? (verify.data.valid ? "Valid" : "BROKEN") : r ? (r.compliance.audit_integrity.valid ? "Valid" : "BROKEN") : "—"} sub={<a href="#" onClick={(e) => { e.preventDefault(); verify.mutate(); }}>Re-verify now</a>} />
+        <Stat label="Audit chain" testId="audit-chain" value={verify.data ? (verify.data.valid ? "Valid" : "BROKEN") : r ? (r.compliance.audit_integrity.valid ? "Valid" : "BROKEN") : "—"} sub={<a href="#" onClick={(e) => { e.preventDefault(); verify.mutate(); }}>Re-verify now</a>} />
       </div>
       <div className="wv-grid k2" style={{ gridTemplateColumns: "minmax(0,1.3fr) minmax(0,1fr)" }}>
         <Panel title="Transcript" right={<label className="row muted" style={{ gap: 4 }}><input type="checkbox" checked={showTranslation} onChange={(e) => setShowTranslation(e.target.checked)} />English</label>} bodyClass="" fill style={{ height: 720 }}>

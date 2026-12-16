@@ -215,6 +215,20 @@ class ConversationEngine:
         self, raw_text: str, *, utterance_id: str | None = None, stt_language: str | None = None,
         stt_language_prob: float | None = None,
     ) -> AsyncIterator[Reply]:
+        moves, text = await self.ingest(raw_text, utterance_id=utterance_id, stt_language=stt_language,
+                                        stt_language_prob=stt_language_prob)
+        async for reply in self.speak(moves, text):
+            yield reply
+
+    async def ingest(
+        self, raw_text: str, *, utterance_id: str | None = None, stt_language: str | None = None,
+        stt_language_prob: float | None = None,
+    ) -> tuple[list[Move], str]:
+        """Understand a customer utterance and commit its effects (fields, intents, stage) to state.
+
+        Separate from speak() so callers can run it outside a cancellable response task: a barge-in that
+        cancels the AI's reply must never discard what the customer just said.
+        """
         utterance_id = utterance_id or str(uuid.uuid4())
         red = redact(raw_text)
         text = red.text
@@ -237,6 +251,10 @@ class ConversationEngine:
         moves = lang_moves + await self._plan(nlu, red.had_credentials, utterance_id)
         self._track_questions(text, nlu, moves, utterance_id)
         self._last_moves = moves
+        return moves, text
+
+    async def speak(self, moves: list[Move], text: str) -> AsyncIterator[Reply]:
+        """Phrase planned moves (templates / constrained LLM) through the policy gate. Safe to cancel."""
         async for reply in self._phrase(moves, text):
             yield reply
 

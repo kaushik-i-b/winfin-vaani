@@ -17,6 +17,9 @@ PROVIDER_ERRORS = Counter("winfin_provider_errors_total", "Provider errors", ["c
 _BUCKETS = (25, 50, 100, 150, 250, 350, 500, 800, 1200, 2000, 3500, 6000)
 STAGE_LATENCY = Histogram("winfin_stage_latency_ms", "Measured stage latency (real modes only)", ["stage", "mode"],
                           buckets=_BUCKETS)
+WRITER_BATCH_MS = Histogram("winfin_writer_batch_ms", "Persistence writer batch commit time", buckets=_BUCKETS)
+WRITER_BATCH_ITEMS = Histogram("winfin_writer_batch_items", "Items per persistence writer batch",
+                               buckets=(1, 5, 10, 25, 50, 100, 200, 500, 1000))
 BARGE_IN_CANCEL = Histogram("winfin_barge_in_cancel_ms", "Interruption cancellation time", ["mode"],
                             buckets=(1, 2, 5, 10, 25, 50, 100, 150, 250))
 

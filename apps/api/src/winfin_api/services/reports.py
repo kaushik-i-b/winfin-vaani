@@ -87,7 +87,9 @@ async def build_report(db: AsyncSession, call_id: str) -> dict[str, Any]:
     integrity = await verify_call(db, call_id)
 
     eligibility = snap.get("eligibility") or {}
-    product = call.product_code.replace("_", " ").title()
+    from .catalog import PRODUCTS_BY_CODE
+
+    product = (PRODUCTS_BY_CODE.get(call.product_code) or {}).get("name") or call.product_code.replace("_", " ")
     lang = LANGUAGES.get(call.language_final or "")
     lang_name = lang.name if lang else (call.language_final or "unknown language")
     parts = [f"{'SIMULATED ' if call.simulated else ''}{call.mode} call about {product}"
@@ -95,7 +97,7 @@ async def build_report(db: AsyncSession, call_id: str) -> dict[str, Any]:
     if fields.get("loan_amount"):
         parts.append(f"Customer declared a requirement of {_fmt_value('loan_amount', fields['loan_amount']['value'])}.")
     if fields.get("employment_type"):
-        parts.append(f"Employment: {fields['employment_type']['value']}.")
+        parts.append(f"Employment: {str(fields['employment_type']['value']).replace('_', ' ')}.")
     if fields.get("monthly_income"):
         parts.append(f"Declared monthly income {_fmt_value('monthly_income', fields['monthly_income']['value'])}.")
     if snap.get("last_emi"):

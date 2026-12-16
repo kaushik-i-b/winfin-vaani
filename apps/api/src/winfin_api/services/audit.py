@@ -58,9 +58,10 @@ async def append_event(db: AsyncSession, *, call_id: str, event_type: AuditEvent
     ev = AuditEvent(call_id=call_id, tenant_id=sess.tenant_id, session_id=sess.id, event_type=event_type,
                     simulated=bool(call and call.simulated), **fields)
     chain.seal(ev)
-    from .writer import _audit
+    from .writer import _apply_session_heads, _audit
 
     await _audit(db, ev)
+    await _apply_session_heads(db)
     return ev
 
 

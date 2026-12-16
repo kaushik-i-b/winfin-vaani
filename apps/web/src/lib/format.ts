@@ -20,8 +20,9 @@ export function ms(n?: number | null): string {
 
 export function dur(s?: number | null): string {
   if (s === null || s === undefined) return "—";
-  const m = Math.floor(s / 60);
-  const r = Math.round(s % 60);
+  const total = Math.max(0, Math.round(s));
+  const m = Math.floor(total / 60);
+  const r = total % 60;
   return `${m}:${String(r).padStart(2, "0")}`;
 }
 

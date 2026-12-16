@@ -384,7 +384,7 @@ class CallManager:
                             data=elig.to_dict())
             live.status = "rejected"
             live.ended_at = datetime.now(UTC)
-            await self.writer.flush()
+            await self.writer.flush(call_id=live.id)
             raise CallRejected("Call blocked by pre-call compliance checks: " +
                                "; ".join(f"{c.name}: {c.detail}" for c in blocking), elig.to_dict()["checks"], call.id)
         await live.emit(AuditEventType.CONSENT_VALIDATED, component="compliance",
@@ -601,6 +601,7 @@ class CallManager:
             live.status = "completed" if live.connected_at else "failed"
         interest = eng.state.interest_confirmed if eng else None
         disposition = disposition_for(end_reason, interest)
+        live.disposition = disposition
         duration = (live.ended_at - live.connected_at).total_seconds() if live.connected_at else 0.0
         await live.emit(AuditEventType.CALL_DISCONNECTED, component="telephony",
                         provider=live.providers.get("telephony"),
@@ -651,7 +652,7 @@ class CallManager:
                                                                                                     "contacted")
                     lead.updated_at = datetime.now(UTC)
 
-        self.writer.put("custom", _update)
+        self.writer.put("custom", _update, call_id=live.id)
         await live.publish("ended", {"reason": end_reason, "disposition": disposition, "duration_s": round(duration, 1)})
         await self.bus.publish(GLOBAL, {"type": "call_ended", "call": live.summary(), "disposition": disposition})
         CALLS_ENDED.labels(live.mode, disposition).inc()
@@ -661,7 +662,11 @@ class CallManager:
 
     async def _post_call(self, live: LiveCall) -> None:
         try:
-            await self.writer.flush()
+            # Post-call steps append to the call's audit chain from the DB, so every in-call event must be
+            # committed first; otherwise sequence numbers would collide with events still in the writer queue.
+            if not await self.writer.flush(call_id=live.id, timeout=120):
+                log.error("post-call for %s deferred: audit events still pending after 120 s", live.id)
+                await self.writer.flush(call_id=live.id, timeout=600)
             await self.post_call(live.id)
         except Exception:
             log.exception("post-call workflow failed for %s", live.id)
@@ -746,7 +751,7 @@ class CallManager:
                     db.add(m.CallRecording(call_id=call_id, storage_key=f"exotel:{form.get('CallSid')}",
                                            provider_url=str(form["RecordingUrl"]), authorised=True,
                                            delete_after=datetime.now(UTC) + timedelta(days=90)))
-            self.writer.put("custom", _rec)
+            self.writer.put("custom", _rec, call_id=call_id)
 
 
 def _jsonable(obj: Any) -> Any:

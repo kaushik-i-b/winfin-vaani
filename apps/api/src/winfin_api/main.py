@@ -124,6 +124,8 @@ def create_app() -> FastAPI:
         checks["redis"] = "ok" if st.bus.redis_connected else ("not_configured" if not s.redis_url else "unreachable")
         checks["workflows"] = st.workflows.executor
         checks["writer_queue"] = st.writer.queue.qsize()
+        checks["writer_pending"] = st.writer.pending()
+        checks["writer_dropped"] = st.writer.dropped
         checks["active_calls"] = sum(1 for c in st.manager.calls.values() if not c.finalized)
         degraded = (s.redis_url and not st.bus.redis_connected) or st.workflows.temporal_error
         return JSONResponse({"status": "ok" if ok and not degraded else ("degraded" if ok else "error"),

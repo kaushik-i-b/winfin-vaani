@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import time
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -17,18 +18,20 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from winfin_contracts.events import AuditEvent, AuditEventType
 
 from ..db import models as m
+from ..telemetry import WRITER_BATCH_ITEMS, WRITER_BATCH_MS
 
 log = logging.getLogger("winfin.writer")
 
 
 @dataclass(slots=True)
 class WriteItem:
-    kind: str  # audit | transcript | callback | suppression | entity_update | custom
+    kind: str  # audit | transcript | callback | suppression | turn_metric | custom
     payload: Any
+    call_id: str | None = None
 
 
 class PersistenceWriter:
-    def __init__(self, factory: async_sessionmaker[AsyncSession], *, batch: int = 200, interval_s: float = 0.25,
+    def __init__(self, factory: async_sessionmaker[AsyncSession], *, batch: int = 500, interval_s: float = 0.25,
                  max_queue: int = 50_000):
         self.factory = factory
         self.batch = batch
@@ -37,13 +40,43 @@ class PersistenceWriter:
         self._task: asyncio.Task[None] | None = None
         self.written = 0
         self.failed_batches = 0
-        self._flushed = asyncio.Event()
+        self.dropped = 0
+        # Items enqueued but not yet committed (or dropped), in total and per call. flush() waits on these, so
+        # code that continues a call's audit chain from the DB never races items still in flight.
+        self._pending = 0
+        self._pending_by_call: dict[str, int] = {}
 
-    def put(self, kind: str, payload: Any) -> None:
+    @staticmethod
+    def _call_of(payload: Any) -> str | None:
+        cid = payload.get("call_id") if isinstance(payload, dict) else getattr(payload, "call_id", None)
+        return str(cid) if cid else None
+
+    def put(self, kind: str, payload: Any, *, call_id: str | None = None) -> None:
+        """Enqueue a write. Pass call_id for payloads that do not carry one (e.g. 'custom' closures) so that
+        flush(call_id=...) also waits for them."""
+        cid = call_id or self._call_of(payload)
         try:
-            self.queue.put_nowait(WriteItem(kind, payload))
+            self.queue.put_nowait(WriteItem(kind, payload, cid))
         except asyncio.QueueFull:
+            self.dropped += 1
             log.error("persistence queue full; dropping %s item", kind)
+            return
+        self._pending += 1
+        if cid is not None:
+            self._pending_by_call[cid] = self._pending_by_call.get(cid, 0) + 1
+
+    def _done(self, items: list[WriteItem]) -> None:
+        for it in items:
+            self._pending -= 1
+            if (cid := it.call_id) is not None:
+                left = self._pending_by_call.get(cid, 0) - 1
+                if left > 0:
+                    self._pending_by_call[cid] = left
+                else:
+                    self._pending_by_call.pop(cid, None)
+
+    def pending(self, call_id: str | None = None) -> int:
+        return self._pending if call_id is None else self._pending_by_call.get(call_id, 0)
 
     async def start(self) -> None:
         self._task = asyncio.create_task(self._run(), name="persistence-writer")
@@ -55,25 +88,41 @@ class PersistenceWriter:
             with contextlib.suppress(asyncio.CancelledError):
                 await self._task
 
-    async def flush(self, timeout: float = 10.0) -> None:
-        """Wait until everything enqueued so far is written (used by tests and finalisation)."""
-        deadline = asyncio.get_running_loop().time() + timeout
-        while (not self.queue.empty()) and asyncio.get_running_loop().time() < deadline:
-            await asyncio.sleep(0.05)
-        await asyncio.sleep(self.interval + 0.05)
+    async def flush(self, timeout: float = 30.0, *, call_id: str | None = None) -> bool:
+        """Wait until every item enqueued so far (for one call, or all) is committed or dropped.
+
+        Returns False on timeout. Unlike checking queue.empty(), this also covers a batch that is in flight.
+        """
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + timeout
+        while self.pending(call_id) > 0:
+            if loop.time() >= deadline:
+                log.warning("writer flush timed out (%d pending, call=%s)", self.pending(call_id), call_id)
+                return False
+            await asyncio.sleep(0.02)
+        return True
 
     async def _run(self) -> None:
         while True:
             first = await self.queue.get()
             items = [first]
             try:
-                await asyncio.sleep(self.interval)
+                # Wait to accumulate a batch only when idle-ish; under backlog, write back-to-back.
+                if self.queue.qsize() < self.batch // 2:
+                    await asyncio.sleep(self.interval)
                 while len(items) < self.batch and not self.queue.empty():
                     items.append(self.queue.get_nowait())
+                t0 = time.perf_counter()
                 await self._write(items)
+                WRITER_BATCH_MS.observe((time.perf_counter() - t0) * 1000)
+                WRITER_BATCH_ITEMS.observe(len(items))
                 self.written += len(items)
+                self._done(items)
             except asyncio.CancelledError:
-                await self._write(items)
+                try:
+                    await self._write(items)
+                finally:
+                    self._done(items)
                 raise
             except Exception:
                 self.failed_batches += 1
@@ -81,17 +130,30 @@ class PersistenceWriter:
                 for it in items:
                     try:
                         await self._write([it])
+                        self.written += 1
                     except Exception:
+                        self.dropped += 1
                         log.exception("dropping unpersistable item kind=%s", it.kind)
+                    finally:
+                        self._done([it])
 
     async def _write(self, items: list[WriteItem]) -> None:
         async with self.factory() as db:
             for it in items:
                 await HANDLERS[it.kind](db, it.payload)
+            await _apply_session_heads(db)
             await db.commit()
 
 
 # --------------------------------------------------------------------- handlers
+async def _apply_session_heads(db: AsyncSession) -> None:
+    heads: dict[str, tuple[int, str]] = db.info.pop("session_heads", {})
+    for sid, (seq, h) in heads.items():
+        sess = await db.get(m.CallSession, sid)
+        if sess is not None and seq > (sess.last_sequence or 0):
+            sess.last_sequence, sess.last_hash = seq, h
+
+
 def _dt(v: Any) -> datetime:
     if isinstance(v, datetime):
         return v
@@ -109,10 +171,11 @@ async def _audit(db: AsyncSession, ev: AuditEvent) -> None:
         data=ev.model_dump(mode="json")["data"], simulated=ev.simulated, prev_hash=ev.prev_hash or "",
         hash=ev.hash or "",
     ))
-    sess = await db.get(m.CallSession, ev.session_id)
-    if sess is not None:
-        sess.last_sequence = ev.sequence
-        sess.last_hash = ev.hash
+    # The session's chain head is updated once per batch (see _apply_session_heads): a per-event lookup here
+    # forced an autoflush per audit row and capped writer throughput.
+    heads: dict[str, tuple[int, str]] = db.info.setdefault("session_heads", {})
+    if ev.session_id not in heads or ev.sequence > heads[ev.session_id][0]:
+        heads[ev.session_id] = (ev.sequence, ev.hash or "")
     t, d = ev.event_type, ev.data
     if t in (AuditEventType.CUSTOMER_FIELD_EXTRACTED, AuditEventType.CUSTOMER_FIELD_CORRECTED):
         field = d.get("field")

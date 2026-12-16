@@ -315,25 +315,20 @@ class VoicePipeline:
         self._last_customer_utterance = utterance_id
         metric = TurnMetric(self._turn_no, stt_ms=round(stt_ms, 1) if stt_ms is not None else None, language=language)
         self.turn_metrics.append(metric)
+        # Understanding is committed here, outside the cancellable response task: a barge-in (or the customer
+        # continuing to speak) cancels only the AI's reply, never what the customer just said.
+        try:
+            prepared = await self.engine.ingest(text, utterance_id=utterance_id, stt_language=language,
+                                                stt_language_prob=prob)
+        except Exception as exc:  # never crash the call on a turn failure
+            log.exception("turn understanding failed")
+            await self.emit(AuditEventType.PROVIDER_ERROR, component="voice-pipeline", status="error",
+                            error_details=f"{type(exc).__name__}: {exc}"[:300])
+            prepared = None
         if self.paused:
             await self.publish("notice", {"message": "AI paused by operator; transcript recorded, no response."})
-            await self.engine_record_only(text, language, prob)
             return
-        self._response_task = asyncio.create_task(self._respond(text, language, prob, metric, self._turn_end_at or now))
-
-    async def engine_record_only(self, text: str, language: str | None, prob: float | None) -> None:
-        async for _ in self._iter_engine(text, language, prob, dry=True):
-            pass
-
-    async def _iter_engine(self, text: str, language: str | None, prob: float | None, dry: bool = False):  # noqa: ANN202
-        gen = self.engine_respond(text, language, prob)
-        async for reply in gen:
-            if not dry:
-                yield reply
-
-    def engine_respond(self, text: str, language: str | None, prob: float | None):  # noqa: ANN201
-        return self.engine.respond(text, utterance_id=getattr(self, "_last_customer_utterance", None),
-                                   stt_language=language, stt_language_prob=prob)
+        self._response_task = asyncio.create_task(self._respond(prepared, metric, self._turn_end_at or now))
 
     async def _translate(self, utterance_id: str, text: str, language: str) -> None:
         assert self.translator is not None
@@ -346,10 +341,11 @@ class VoicePipeline:
         if tr:
             await self.publish("translation", {"utterance_id": utterance_id, "translation": tr})
 
-    async def _respond(self, text: str, language: str | None, prob: float | None, metric: TurnMetric,
-                       t_ref: float) -> None:
+    async def _respond(self, prepared: tuple[Any, str] | None, metric: TurnMetric, t_ref: float) -> None:
         try:
-            replies = self._iter_engine(text, language, prob)
+            if prepared is None:
+                raise RuntimeError("customer turn could not be understood")
+            replies = self.engine.speak(*prepared)
             first = True
             async for reply in replies:
                 if first:

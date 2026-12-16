@@ -78,6 +78,19 @@ async def test_language_switching(harness: Any, scenarios: dict) -> None:
     assert h.state.language == "hi-IN"
 
 
+async def test_ingest_commits_turn_even_if_reply_never_spoken(harness: Any) -> None:
+    """Regression (S07 under load): a barge-in cancelled the reply task before the engine had processed the
+    customer's words, so "3 lakh" was lost and the AI asked for the amount again. ingest() commits the turn
+    independently of speak()."""
+    h = harness("personal_loan", "hi-IN", "Vikram Singh")
+    await h.open()
+    await h.say("हाँ, बोलिए।")
+    await h.engine.ingest("3 लाख चाहिए।")  # reply deliberately never iterated (as if cancelled)
+    assert h.state.get("loan_amount") == 300_000
+    replies = await h.say("business है मेरा, कपड़ों की दुकान।")
+    assert not any("कितने का loan" in r.text for r in replies), [r.text for r in replies]
+
+
 async def test_opt_out_is_immediate(harness: Any, scenarios: dict) -> None:
     h, replies = await _run(harness, scenarios["S09"])
     assert h.state.opted_out and h.state.ended

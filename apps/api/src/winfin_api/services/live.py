@@ -46,6 +46,7 @@ class LiveCall:
     started_mono: float = field(default_factory=time.monotonic)
     connected_at: datetime | None = None
     ended_at: datetime | None = None
+    disposition: str | None = None
     provider_call_id: str | None = None
     events: list[dict[str, Any]] = field(default_factory=list)
     transcript: list[dict[str, Any]] = field(default_factory=list)
@@ -136,6 +137,9 @@ class LiveCall:
             "product_name": self.product["name"], "language": self.engine.state.language if self.engine else self.language,
             "started_at": self.started_at.isoformat(), "connected_at": self.connected_at.isoformat() if self.connected_at else None,
             "stage": str(self.engine.state.stage) if self.engine else None, "providers": self.providers,
+            "disposition": self.disposition,
+            "duration_s": round((self.ended_at - self.connected_at).total_seconds(), 1)
+            if self.ended_at and self.connected_at else None,
         }
 
 

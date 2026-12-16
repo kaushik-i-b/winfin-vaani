@@ -129,7 +129,7 @@ export default function LiveCallStudio() {
                   {sc && <div className="muted" style={{ fontSize: 11.5 }}>{sc.description}</div>}
                   <label className="row">Speed
                     <select className="wv-select" value={speed} onChange={(e) => setSpeed(Number(e.target.value))} disabled={isLive} aria-label="Speed">
-                      <option value={1}>Real-time</option><option value={0.5}>2× faster</option><option value={0.25}>4× faster</option>
+                      <option value={1}>Real-time</option><option value={0.5}>2× faster</option><option value={0.25}>4× faster</option><option value={0}>Instant (no pacing)</option>
                     </select>
                   </label>
                 </>

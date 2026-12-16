@@ -114,8 +114,9 @@ class SimulationRunner:
                     await self.sleep(line.pause_ms)
                 await self._customer_says(line, idx)
                 t0 = time.perf_counter()
-                gen = eng.respond(line.text, utterance_id=self._last_uid, stt_language=None)
-                self._speak_task = asyncio.create_task(self._speak_gen(gen, t0, idx + 1))
+                # Commit the customer's turn before starting the (cancellable) reply, as the voice pipeline does.
+                moves, said = await eng.ingest(line.text, utterance_id=self._last_uid, stt_language=None)
+                self._speak_task = asyncio.create_task(self._speak_gen(eng.speak(moves, said), t0, idx + 1))
                 if idx + 1 < len(self.sc.lines) and self.sc.lines[idx + 1].interrupt:
                     continue
                 await self._await_speech()

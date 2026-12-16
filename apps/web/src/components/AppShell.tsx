@@ -118,9 +118,9 @@ export function Panel({ title, sub, right, children, className, bodyClass, style
   );
 }
 
-export function Stat({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
+export function Stat({ label, value, sub, testId }: { label: string; value: ReactNode; sub?: ReactNode; testId?: string }) {
   return (
-    <div className="wv-panel wv-stat">
+    <div className="wv-panel wv-stat" data-testid={testId}>
       <div className="l">{label}</div>
       <div className="v">{value}</div>
       {sub && <div className="s">{sub}</div>}
