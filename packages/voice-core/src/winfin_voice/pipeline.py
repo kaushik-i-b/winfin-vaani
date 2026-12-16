@@ -419,7 +419,9 @@ class VoicePipeline:
                             metric.tts_first_audio_ms = round(tts_ms, 1)
                         if metric and t_ref and metric.e2e_ms is None:
                             metric.e2e_ms = round((time.monotonic() - t_ref) * 1000, 1)
-                        if not self.ai_speaking:
+                        if not self.ai_speaking and time.monotonic() - self._playback_until > 0.5:
+                            # new AI turn after a real pause: restart the echo grace window (not between
+                            # sentences of the same turn, or a customer talking across the gap is never heard)
                             self._playback_started_at = time.monotonic()
                         await self.emit(AuditEventType.AUDIO_PLAYBACK_STARTED, component="playback",
                                         provider=self.transport.name, evidence_reference=reply.utterance_id,

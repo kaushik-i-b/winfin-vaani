@@ -10,6 +10,7 @@ from __future__ import annotations
 import csv
 import io
 import statistics
+import uuid
 from collections import Counter
 from datetime import UTC, datetime
 from typing import Any
@@ -204,12 +205,16 @@ def _next_action(call: m.Call, snap: dict[str, Any], callbacks: list[m.Callback]
 async def generate_and_store(db: AsyncSession, call_id: str) -> dict[str, Any]:
     report = await build_report(db, call_id)
     call = await db.get(m.Call, call_id)
-    existing = (await db.execute(select(m.CallReport).where(m.CallReport.call_id == call_id))).scalar_one_or_none()
-    if existing:
-        existing.report, existing.summary, existing.generated_at = report, report["summary"], datetime.now(UTC)
-    else:
-        db.add(m.CallReport(tenant_id=call.tenant_id, call_id=call_id, summary=report["summary"], report=report,
-                            generator=GENERATOR))
+    # Upsert: the post-call workflow and an on-demand GET can race to create the same report.
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
+
+    now = datetime.now(UTC)
+    stmt = pg_insert(m.CallReport).values(id=str(uuid.uuid4()), tenant_id=call.tenant_id, call_id=call_id,
+                                          summary=report["summary"], report=report, generator=GENERATOR,
+                                          generated_at=now)
+    await db.execute(stmt.on_conflict_do_update(
+        index_elements=[m.CallReport.call_id],
+        set_={"summary": report["summary"], "report": report, "generator": GENERATOR, "generated_at": now}))
     await append_event(db, call_id=call_id, event_type=AuditEventType.REPORT_GENERATED, component="post-call",
                        provider="winfin-report", data={"generator": GENERATOR,
                                                        "disposition": report["call"]["disposition"],

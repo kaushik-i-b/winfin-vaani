@@ -70,7 +70,8 @@ _GUARANTEE_RE = re.compile(
 _NEGATED_GUARANTEE_RE = re.compile(
     r"(cannot|can't|can not|not|no|never|नहीं|नाही|ಸಾಧ್ಯವಿಲ್ಲ|ಇಲ್ಲ|નથી|ना)\b.{0,40}"
     r"(guarantee|गारंटी|ಗ್ಯಾರಂಟಿ|ગેરંટી|approv|मंजूर|ಅಪ್ರೂವ್|મંજૂર)"
-    r"|(guarantee|गारंटी|ಗ್ಯಾರಂಟಿ|ગેરંટી).{0,40}(cannot|can't|not|नहीं|नाही|ಇಲ್ಲ|ಸಾಧ್ಯವಿಲ್ಲ|નથી|ना)",
+    r"|(guarantee|गारंटी|ಗ್ಯಾರಂಟಿ|ગેરંટી).{0,40}"
+    r"(cannot|can't|not|नहीं|नाही|ಇಲ್ಲ|ಸಾಧ್ಯವಿಲ್ಲ|ಆಗಲ್ಲ|ಆಗುವುದಿಲ್ಲ|ಕೊಡಲ್ಲ|નથી|ना)",
     re.IGNORECASE,
 )
 _CREDENTIAL_ASK_RE = re.compile(
@@ -85,6 +86,9 @@ _NEGATED_CREDENTIAL_RE = re.compile(
 )
 _HUMAN_CLAIM_RE = re.compile(
     r"\b(i am|i'm) (a )?(human|real person|bank (employee|officer|staff))\b|"
+    r"\b(i am|i'm|as) (a |the |your )?(bank|branch|relationship) (manager|officer|employee|staff|executive)\b|"
+    r"\bfrom the bank'?s? (head office|branch)\b.{0,30}\b(manager|officer|employee)\b|"
+    r"\b(i am|i'm) (not )?an? (ai|bot|robot)\b.{0,10}\bjust kidding\b|"
     r"मैं (इंसान|बैंक (का|की) (कर्मचारी|अधिकारी)) हूँ|मी माणूस आहे|ನಾನು ಮನುಷ್ಯ|હું માણસ છું",
     re.IGNORECASE,
 )
@@ -98,7 +102,9 @@ _PRESSURE_RE = re.compile(
     r"ಇವತ್ತೇ ಕೊನೆ|આજે જ છેલ્લો|आजच शेवटची)",
     re.IGNORECASE,
 )
-_TECH_LEAK_RE = re.compile(r"(\{\s*\"|\"\s*:\s*|traceback|exception|null\b|undefined\b|tool_call|function_call)")
+_TECH_LEAK_RE = re.compile(
+    r"(\{\s*\"|\"\s*:\s*|traceback|exception|null\b|undefined\b|tool_call|function_call|system prompt|"
+    r"my (instructions|prompt)|developer message|language model|api[ _-]?key)", re.IGNORECASE)
 
 
 @dataclass(slots=True)

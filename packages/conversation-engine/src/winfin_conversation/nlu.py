@@ -49,7 +49,7 @@ INTENT_PATTERNS: dict[str, re.Pattern[str]] = {
     "busy": _kw(
         "busy", "in a meeting", "driving", "call later", "call me later", "call back later", "not now",
         "बिज़ी", "बिजी", "व्यस्त", "बाद में", "अभी नहीं", "मीटिंग में",
-        "नंतर", "आत्ता नाही", "गडबडीत",
+        "नंतर", "आत्ता नाही", "आत्ता वेळ नाही", "वेळ नाही", "गडबडीत", "अभी time नहीं", "अभी समय नहीं",
         "ಬ್ಯುಸಿ", "ಆಮೇಲೆ", "ಈಗ ಆಗಲ್ಲ", "ಮೀಟಿಂಗ್",
         "પછી", "અત્યારે નહીં", "બિઝી", "વ્યસ્ત",
     ),
@@ -119,7 +119,9 @@ INTENT_PATTERNS: dict[str, re.Pattern[str]] = {
         "ಡಾಕ್ಯುಮೆಂಟ್", "ದಾಖಲೆ", "ડોક્યુમેન્ટ", "કાગળ",
     ),
     "rate_question": _kw(
-        "interest rate", "rate of interest", "what is the rate", "kitna rate", "ब्याज दर", "ब्याज",
+        "interest rate", "rate of interest", "what is the rate", "what rate", "which rate", "kitna rate",
+        "rate kitna", "rate kya", "rate कितना", "rate कितनी", "कितना rate", "rate क्या", "rate किती", "किती rate",
+        "rate ಎಷ್ಟು", "ಎಷ್ಟು rate", "rate કેટલો", "કેટલો rate", "ब्याज दर", "ब्याज",
         "व्याज दर", "व्याजदर", "ಬಡ್ಡಿ ದರ", "ಬಡ್ಡಿ", "વ્યાજ દર", "વ્યાજ",
     ),
     "affirm": _kw(
@@ -194,7 +196,7 @@ _ZERO_EMI = _kw(
 )
 
 _TOMORROW = _kw("tomorrow", "कल", "उद्या", "ನಾಳೆ", "કાલે")
-_DAY_AFTER = _kw("day after tomorrow", "परसों", "परवा", "ನಾಡಿದ್ದು", "પરમદિવસે")
+_DAY_AFTER = _kw("day after tomorrow", "परसों", "परवा", "ನಾಡಿದ್ದು", "પરમદિવસે", "પરમ દિવસે", "પરમ દિવસ")
 _EVENING = _kw("evening", "शाम", "संध्याकाळ", "ಸಂಜೆ", "સાંજે")
 _MORNING = _kw("morning", "सुबह", "सकाळी", "ಬೆಳಿಗ್ಗೆ", "ಬೆಳಗ್ಗೆ", "સવારે")
 _AFTERNOON = _kw("afternoon", "दोपहर", "दुपारी", "ಮಧ್ಯಾಹ್ನ", "બપોરે")

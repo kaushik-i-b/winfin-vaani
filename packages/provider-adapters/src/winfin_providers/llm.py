@@ -25,12 +25,14 @@ class OpenAIProvider(ConversationModelProvider):
 
     name = "openai"
 
-    def __init__(self, api_key: str | None, model: str, base_url: str | None = None, timeout_s: float = 15.0):
+    def __init__(self, api_key: str | None, model: str, base_url: str | None = None, timeout_s: float = 15.0,
+                 http_client: Any = None):
         self.api_key = api_key
         self.model = model
         self.base_url = base_url
         self._client = None
         self.timeout_s = timeout_s
+        self._http_client = http_client  # injectable for offline contract tests
 
     def info(self) -> ProviderInfo:
         return ProviderInfo(
@@ -45,7 +47,7 @@ class OpenAIProvider(ConversationModelProvider):
             from openai import AsyncOpenAI
 
             self._client = AsyncOpenAI(api_key=self.api_key, base_url=self.base_url, timeout=self.timeout_s,
-                                       max_retries=0)
+                                       max_retries=0, http_client=self._http_client)
         return self._client
 
     @staticmethod

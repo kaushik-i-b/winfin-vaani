@@ -338,7 +338,7 @@ class ConversationEngine:
                 found = True
                 self.state.questions.append({"type": intent, "utterance_id": utterance_id, "text": text,
                                              "answered": move in names, "answer_move": move})
-        if not found and QUESTION_MARK.search(text) and not nlu.extractions:
+        if not found and QUESTION_MARK.search(text) and not nlu.extractions and not nlu.language_request:
             # A question the deterministic engine has no approved answer for: flag for human follow-up.
             answered_by_llm = self.config.use_llm and self.llm is not None
             self.state.questions.append({"type": "other", "utterance_id": utterance_id, "text": text,
@@ -432,7 +432,8 @@ class ConversationEngine:
 
         # 4. Interest confirmation step
         if s.awaiting == "interest":
-            if nlu.has("affirm") and not nlu.has("deny"):
+            asked = any(nlu.has(q) for q in QUESTION_INTENTS)  # "tell me the rate" is a question, not a yes
+            if nlu.has("affirm") and not nlu.has("deny") and not asked:
                 s.interest_confirmed = True
                 await self._set_field("customer_intent", "interested", utterance_id=utterance_id, text=None)
                 if callback_time:
@@ -455,7 +456,7 @@ class ConversationEngine:
                 "monthly_income": Stage.INCOME, "existing_emi": Stage.OBLIGATIONS,
                 "outstanding_amount": Stage.LOAN_AMOUNT, "current_rate": Stage.LOAN_AMOUNT,
             }[missing])
-            progressed = bool(nlu.extractions) or nlu.has("affirm") or bool(info)
+            progressed = bool(nlu.extractions) or nlu.has("affirm") or bool(info) or bool(nlu.language_request)
             if not progressed and s.awaiting == missing:
                 s.clarification_count += 1
                 if s.clarification_count >= 2:

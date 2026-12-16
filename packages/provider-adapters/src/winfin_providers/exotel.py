@@ -92,6 +92,17 @@ class ExotelProvider(TelephonyProvider):
             form.append(("CustomField", req.custom_field))
         return form
 
+    def form_data(self, req: OutboundCallRequest) -> dict[str, str | list[str]]:
+        """httpx form encoding: repeated keys (StatusCallbackEvents[]) become lists."""
+        out: dict[str, str | list[str]] = {}
+        for k, v in self.connect_form(req):
+            if k in out:
+                prev = out[k]
+                out[k] = [*prev, v] if isinstance(prev, list) else [prev, v]
+            else:
+                out[k] = v
+        return out
+
     async def start_outbound_call(self, req: OutboundCallRequest) -> OutboundCallResult:
         if not self.configured:
             raise ProviderError(self.name, "Exotel credentials not configured")
@@ -100,7 +111,7 @@ class ExotelProvider(TelephonyProvider):
         url = f"{self.base}/v1/Accounts/{self.account_sid}/Calls/connect.json"
         try:
             async with httpx.AsyncClient(timeout=20) as client:
-                r = await client.post(url, data=self.connect_form(req), auth=(self.api_key or "", self.api_token or ""))
+                r = await client.post(url, data=self.form_data(req), auth=(self.api_key or "", self.api_token or ""))
         except httpx.HTTPError as exc:
             raise ProviderError(self.name, f"network error: {exc}", retryable=True) from exc
         if r.status_code not in (200, 201):
