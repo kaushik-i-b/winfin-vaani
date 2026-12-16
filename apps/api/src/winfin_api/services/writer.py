@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-import json
 import logging
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
@@ -107,7 +106,7 @@ async def _audit(db: AsyncSession, ev: AuditEvent) -> None:
         status=ev.status, redacted_input=ev.redacted_input, redacted_output=ev.redacted_output,
         tool_name=ev.tool_name, policy_reference=ev.policy_reference, evidence_reference=ev.evidence_reference,
         error_details=ev.error_details, correlation_id=ev.correlation_id,
-        data=json.loads(json.dumps(ev.data, default=str)), simulated=ev.simulated, prev_hash=ev.prev_hash or "",
+        data=ev.model_dump(mode="json")["data"], simulated=ev.simulated, prev_hash=ev.prev_hash or "",
         hash=ev.hash or "",
     ))
     sess = await db.get(m.CallSession, ev.session_id)

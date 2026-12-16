@@ -135,6 +135,7 @@ class VoicePipeline:
         self._stt_errors = 0
         self._level_tick = 0.0
         self._ai_level = 0.0
+        self._protected = False  # AI disclosure in progress: not interruptible
 
     # ------------------------------------------------------------------ lifecycle
     @property
@@ -228,7 +229,8 @@ class VoicePipeline:
                 await self.emit(AuditEventType.CUSTOMER_SPEECH_STARTED, component="vad",
                                 provider=self.vad.info().name, data={"rms": round(res.rms, 4)})
                 await self.publish("speaking", {"customer": True, "ai": self.ai_speaking})
-            if (self._in_speech and self.ai_speaking and self._speech_ms >= cfg.barge_in_min_speech_ms
+            if (self._in_speech and self.ai_speaking and not self._protected
+                    and self._speech_ms >= cfg.barge_in_min_speech_ms
                     and (now - self._playback_started_at) * 1000 > cfg.barge_in_grace_ms):
                 await self.barge_in(detect_ms=self._speech_ms)
         else:
@@ -282,6 +284,12 @@ class VoicePipeline:
         now = time.monotonic()
         stt_ms = (now - self._turn_end_at) * 1000 if self._turn_end_at else provider_latency_ms
         self._last_activity = now
+        if self._protected and self._response_task and not self._response_task.done():
+            # The AI-identity disclosure is a protected prompt: let it finish, then answer.
+            await self.emit(AuditEventType.CUSTOMER_INTERRUPTED, component="voice-pipeline",
+                            data={"deferred_until_disclosure_complete": True})
+            with contextlib.suppress(asyncio.CancelledError, Exception):
+                await asyncio.shield(self._response_task)
         if self._response_task and not self._response_task.done():
             if self.ai_speaking:
                 # Customer is talking over the AI and the barge-in threshold wasn't met yet: treat as interruption.
@@ -385,6 +393,7 @@ class VoicePipeline:
     async def _speak(self, reply: Any, t_ref: float | None, metric: TurnMetric | None) -> None:
         cfg = self.config
         self._current_ai_utterance = reply.utterance_id
+        self._protected = "disclosure" in getattr(reply, "tags", ())
         await self.publish("transcript", {
             "speaker": "ai", "utterance_id": reply.utterance_id, "text": reply.text, "final": True,
             "language": reply.language, "translation": reply.translation, "source": reply.source,
@@ -435,6 +444,7 @@ class VoicePipeline:
 
     def state_turn_done(self, reply: Any) -> None:
         self._current_ai_utterance = None
+        self._protected = False
 
     async def _play(self, pcm16: bytes) -> None:
         if not pcm16:

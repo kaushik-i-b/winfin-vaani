@@ -74,4 +74,8 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "ASYNC"]
-ignore = ["E501", "B008"]
+ignore = ["E501", "B008", "ASYNC109", "ASYNC110"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["winfin_api", "winfin_audit", "winfin_compliance", "winfin_contracts", "winfin_conversation",
+                     "winfin_financial", "winfin_providers", "winfin_voice", "winfin_voice_worker", "winfin_workflows"]

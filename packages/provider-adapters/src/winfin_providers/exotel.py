@@ -26,6 +26,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 import httpx
+
 from winfin_contracts.providers import (
     OutboundCallRequest,
     OutboundCallResult,

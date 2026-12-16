@@ -19,6 +19,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 import websockets
+
 from winfin_contracts.providers import (
     ProviderCapability,
     ProviderError,

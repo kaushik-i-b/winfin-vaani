@@ -34,6 +34,7 @@ from typing import Any
 
 import httpx
 import websockets
+
 from winfin_contracts.providers import (
     AudioChunk,
     ProviderCapability,

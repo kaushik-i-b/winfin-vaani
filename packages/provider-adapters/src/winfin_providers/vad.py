@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 
 import numpy as np
+
 from winfin_contracts.providers import ProviderInfo, ProviderStatus, VADResult, VoiceActivityProvider
 
 
