@@ -91,6 +91,7 @@ class ConversationState:
     stage: Stage = Stage.INTRODUCTION
     fields: dict[str, FieldValue] = field(default_factory=dict)
     objections: list[dict[str, Any]] = field(default_factory=list)
+    questions: list[dict[str, Any]] = field(default_factory=list)  # customer questions and whether answered
     intents: list[str] = field(default_factory=list)
     disclosed: bool = False
     permission_granted: bool | None = None
@@ -124,6 +125,7 @@ class ConversationState:
             "language": self.language,
             "fields": {k: v.to_dict() for k, v in self.fields.items()},
             "objections": self.objections,
+            "questions": self.questions,
             "intent": self.intents[-1] if self.intents else None,
             "disclosed": self.disclosed,
             "permission_granted": self.permission_granted,

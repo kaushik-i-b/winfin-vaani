@@ -125,6 +125,10 @@ async def overview(request: Request, days: int = 30, user: Principal = Depends(r
             "qualified": sum(1 for c in cs if c.disposition in ("qualified_callback", "human_transfer")),
             "opted_out": sum(1 for c in cs if c.disposition == "opted_out"),
             "estimated_cost_inr": round(sum((c.metrics or {}).get("estimated_cost_inr") or 0 for c in cs), 2),
+            "objections": dict(Counter(o.get("type") or o.get("kind") or "other" for c in cs
+                                       for o in ((c.state_snapshot or {}).get("objections") or []))),
+            "eligibility": dict(Counter(((c.state_snapshot or {}).get("eligibility") or {}).get("status")
+                                        for c in cs if ((c.state_snapshot or {}).get("eligibility") or {}).get("status"))),
         }
 
     daily: dict[str, dict[str, int]] = {}

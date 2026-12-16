@@ -26,6 +26,7 @@ PERMISSIONS: dict[str, str] = {
     "customers:pii": "View unmasked customer phone numbers",
     "products:manage": "Edit loan products",
     "agents:manage": "Configure AI agents and providers",
+    "recordings:play": "Play authorised call recordings (access is audited)",
     "audit:read": "Read audit events",
     "audit:export": "Export audit events",
     "compliance:manage": "Manage consent and suppression lists",
@@ -37,10 +38,10 @@ PERMISSIONS: dict[str, str] = {
 ROLE_PERMISSIONS: dict[str, list[str]] = {
     "admin": list(PERMISSIONS),
     "supervisor": ["calls:read", "calls:start", "calls:real", "calls:control", "campaigns:manage", "customers:read",
-                   "reports:read", "costs:read", "audit:read", "products:manage"],
+                   "reports:read", "costs:read", "audit:read", "products:manage", "recordings:play"],
     "operator": ["calls:read", "calls:start", "calls:control", "customers:read", "reports:read"],
     "compliance_officer": ["calls:read", "customers:read", "audit:read", "audit:export", "compliance:manage",
-                           "reports:read"],
+                           "reports:read", "recordings:play"],
     "viewer": ["calls:read", "reports:read"],
 }
 

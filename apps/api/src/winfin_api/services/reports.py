@@ -105,7 +105,7 @@ async def build_report(db: AsyncSession, call_id: str) -> dict[str, Any]:
     if eligibility.get("status"):
         parts.append(f"Preliminary assessment: {eligibility['status'].replace('_', ' ')} (not a lender approval).")
     if objections:
-        parts.append("Objections raised: " + ", ".join(sorted({o.get('kind', '?') for o in objections})) + ".")
+        parts.append("Objections raised: " + ", ".join(sorted({o.get("type") or o.get("kind", "?") for o in objections})) + ".")
     if corrections:
         parts.append(f"{len(corrections)} customer correction(s) applied.")
     parts.append(f"Outcome: {(call.disposition or 'incomplete').replace('_', ' ')}.")
@@ -141,6 +141,10 @@ async def build_report(db: AsyncSession, call_id: str) -> dict[str, Any]:
         "latency_ms": {k: latency_stats(turns, k) for k in ("stt_ms", "engine_ms", "llm_first_token_ms",
                                                               "tts_first_audio_ms", "e2e_ms", "cancel_ms")},
         "latency_measured": not call.simulated,
+        "speech": metrics.get("speech"),
+        "questions_asked": [q for q in (snap.get("questions") or [])],
+        "unanswered_questions": [q for q in (snap.get("questions") or []) if not q.get("answered")],
+        "follow_up_recommendations": _follow_ups(call, snap, callbacks),
         "interruptions": types.get(AuditEventType.CUSTOMER_INTERRUPTED, 0),
         "event_counts": dict(types),
         "usage": [{"provider": u.provider, "kind": u.kind, "metric": u.metric, "quantity": u.quantity,
@@ -160,6 +164,28 @@ async def build_report(db: AsyncSession, call_id: str) -> dict[str, Any]:
                         "utterance_id": t.utterance_id} for t in transcripts],
     }
     return report
+
+
+def _follow_ups(call: m.Call, snap: dict[str, Any], callbacks: list[m.Callback]) -> list[str]:
+    out: list[str] = []
+    fields = snap.get("fields") or {}
+    if snap.get("opted_out"):
+        return ["Customer opted out: number suppressed; no further contact."]
+    for q in snap.get("questions") or []:
+        if not q.get("answered"):
+            out.append(f"Answer customer question: \"{q.get('text')}\" (no approved answer given on the call).")
+    if any((o.get("type") or o.get("kind")) == "competitor_offer" for o in snap.get("objections") or []):
+        out.append("Customer cited a competitor offer: human executive to review the lender's actual pricing.")
+    elig = (snap.get("eligibility") or {}).get("status")
+    if elig == "insufficient_information":
+        out.append("Collect missing information before any eligibility assessment.")
+    elif elig == "needs_review":
+        out.append("Preliminary check flagged for human review (e.g. obligations vs income) before any lender step.")
+    if fields.get("monthly_income") and fields["monthly_income"].get("basis") in ("declared", "customer_declared"):
+        out.append("Verify declared income with documents before any lender submission (declared, not verified).")
+    if not callbacks and call.disposition in ("qualified_callback", "callback_scheduled", "interested"):
+        out.append("Schedule a callback: customer was interested but no callback is booked.")
+    return out
 
 
 def _next_action(call: m.Call, snap: dict[str, Any], callbacks: list[m.Callback]) -> str:

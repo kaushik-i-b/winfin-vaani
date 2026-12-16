@@ -54,8 +54,29 @@ async def seed(db: AsyncSession) -> None:
         await _voices_and_agent(db, tenant.id)
         await db.commit()
         log.info("seeded demo tenant %s", tenant.slug)
+    await sync_rbac(db)
     await _allowlisted(db, tenant.id, s.allowlist)
     await db.commit()
+
+
+async def sync_rbac(db: AsyncSession) -> None:
+    """Add permissions / role grants introduced by newer releases (never removes grants)."""
+    perms = {p.code: p for p in (await db.execute(select(m.Permission))).scalars()}
+    for code, desc in PERMISSIONS.items():
+        if code not in perms:
+            perms[code] = m.Permission(code=code, description=desc)
+            db.add(perms[code])
+    await db.flush()
+    for name, codes in ROLE_PERMISSIONS.items():
+        r = (await db.execute(select(m.Role).where(m.Role.name == name))).scalar_one_or_none()
+        if r is None:
+            continue
+        have = set((await db.execute(select(m.RolePermission.permission_id)
+                                     .where(m.RolePermission.role_id == r.id))).scalars())
+        for c in codes:
+            if perms[c].id not in have:
+                db.add(m.RolePermission(role_id=r.id, permission_id=perms[c].id))
+    await db.flush()
 
 
 async def _rbac_and_users(db: AsyncSession, tenant_id: str, password: str) -> None:

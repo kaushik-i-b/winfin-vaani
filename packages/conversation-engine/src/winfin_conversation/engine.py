@@ -32,6 +32,11 @@ from .nlu import NLUResult, understand
 from .state import Basis, ConversationState, FieldValue, Stage, Turn
 from .tools import LLM_TOOL_SPECS, NullToolContext, ToolContext, ToolRunner
 
+QUESTION_INTENTS: dict[str, str] = {
+    "guarantee_question": "guarantee_disclaimer", "how_got_number": "how_got_number", "is_genuine": "is_genuine",
+    "documents_question": "documents", "rate_question": "rate_info", "clarification": "clarify",
+}
+QUESTION_MARK = re.compile(r"[?？]|\b(what|why|how|when|which|kya|kyun|kaise|kitna|kitni|kab)\b", re.I)
 IST = ZoneInfo("Asia/Kolkata")
 Emit = Callable[..., Awaitable[None]]
 
@@ -230,6 +235,7 @@ class ConversationEngine:
             await self._set_field(ex.name, ex.value, utterance_id=utterance_id, text=ex.text,
                                   confidence=ex.confidence, force_correction=ex.is_correction)
         moves = lang_moves + await self._plan(nlu, red.had_credentials, utterance_id)
+        self._track_questions(text, nlu, moves, utterance_id)
         self._last_moves = moves
         async for reply in self._phrase(moves, text):
             yield reply
@@ -322,6 +328,23 @@ class ConversationEngine:
                         data={"scheduled_for": when.isoformat(), "reason": reason, "tool_ok": out.ok})
         await self._end("callback_scheduled")
         return [Move("callback_confirmed", {"when": When(when, self)})]
+
+    def _track_questions(self, text: str, nlu: NLUResult, moves: list[Move], utterance_id: str) -> None:
+        """Record customer questions and whether an approved answer was given (for post-call intelligence)."""
+        names = {mv.key for mv in moves}
+        found = False
+        for intent, move in QUESTION_INTENTS.items():
+            if nlu.has(intent):
+                found = True
+                self.state.questions.append({"type": intent, "utterance_id": utterance_id, "text": text,
+                                             "answered": move in names, "answer_move": move})
+        if not found and QUESTION_MARK.search(text) and not nlu.extractions:
+            # A question the deterministic engine has no approved answer for: flag for human follow-up.
+            answered_by_llm = self.config.use_llm and self.llm is not None
+            self.state.questions.append({"type": "other", "utterance_id": utterance_id, "text": text,
+                                         "answered": False, "answer_move": None,
+                                         "note": "LLM may have responded; verify" if answered_by_llm
+                                         else "no approved answer; human follow-up"})
 
     async def _plan(self, nlu: NLUResult, had_credentials: bool, utterance_id: str) -> list[Move]:
         s = self.state

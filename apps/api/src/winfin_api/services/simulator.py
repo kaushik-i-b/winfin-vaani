@@ -8,6 +8,7 @@ dashboard never presents them as measurements. Engine processing time is measure
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
 import random
 import re
@@ -29,6 +30,9 @@ from .live import LiveCall
 from .scenarios import Scenario
 
 MS_PER_CHAR = 62
+
+
+log = logging.getLogger(__name__)
 
 
 class SimulatedLLM(ConversationModelProvider):
@@ -70,7 +74,7 @@ class SimulationRunner:
         self._speak_task: asyncio.Task[Any] | None = None
         self._speaking_reply: Any = None
         self.rng = random.Random(scenario.code)
-        self.usage = {"tts_characters": 0, "customer_speech_s": 0.0, "ai_speech_s": 0.0, "interruptions": 0}
+        self.usage = {"tts_characters": 0, "customer_speech_s": 0.0, "ai_speech_s": 0.0, "silence_s": 0.0, "interruptions": 0}
 
     async def sleep(self, ms: float) -> None:
         await asyncio.sleep(ms / 1000 * self.speed if self.speed > 0 else 0)
@@ -78,6 +82,7 @@ class SimulationRunner:
     async def run(self) -> None:
         live, eng = self.live, self.live.engine
         assert eng is not None
+        failure: str | None = None
         try:
             await live.emit(AuditEventType.CALL_INITIATED, component="telephony", provider="simulation",
                             data={"provider_call_id": live.provider_call_id})
@@ -105,6 +110,7 @@ class SimulationRunner:
                     await self._barge_in()
                 else:
                     await self._await_speech()
+                    self.usage["silence_s"] += line.pause_ms / 1000  # nominal (scripted) silence
                     await self.sleep(line.pause_ms)
                 await self._customer_says(line, idx)
                 t0 = time.perf_counter()
@@ -119,10 +125,16 @@ class SimulationRunner:
             if self._speak_task:
                 self._speak_task.cancel()
             raise
+        except Exception as exc:  # an engine bug must surface, never masquerade as a completed call
+            log.exception("simulation %s failed", live.id)
+            failure = "internal_error"
+            live.status = "failed"
+            await live.emit(AuditEventType.PROVIDER_ERROR, component="simulation-runner", provider="winfin-engine",
+                            status="error", error_details=f"{type(exc).__name__}: {str(exc)[:300]}")
         finally:
             live.sim_usage = self.usage
             if self.on_finish:
-                await self.on_finish(live)
+                await self.on_finish(live, failure) if failure else await self.on_finish(live)
 
     async def _await_speech(self) -> None:
         if self._speak_task:

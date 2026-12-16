@@ -108,7 +108,7 @@ class AppToolContext:
             self.mgr.writer.put("suppression", {
                 "id": str(uuid.uuid4()), "tenant_id": self.live.tenant_id, "phone_hash": ph,
                 "phone_masked": self.live.customer.get("phone_masked", ""), "reason": reason,
-                "source": "voice_call", "call_id": call_id,
+                "source": "simulated_call" if self.live.simulated else "voice_call", "call_id": call_id,
             })
         return {"suppressed": bool(ph), "consents_revoked": bool(ph)}
 
@@ -318,8 +318,11 @@ class CallManager:
                 select(m.ConsentRecord).where(m.ConsentRecord.tenant_id == tenant_id, m.ConsentRecord.phone_hash == ph,
                                               m.ConsentRecord.granted.is_(True))
                 .order_by(m.ConsentRecord.captured_at.desc()).limit(1))).scalar_one_or_none()
-            suppressed = (await db.execute(select(func.count()).select_from(m.SuppressionEntry).where(
-                m.SuppressionEntry.tenant_id == tenant_id, m.SuppressionEntry.phone_hash == ph))).scalar_one() > 0
+            sup_sources = set((await db.execute(select(m.SuppressionEntry.source).where(
+                m.SuppressionEntry.tenant_id == tenant_id, m.SuppressionEntry.phone_hash == ph))).scalars())
+            # Opt-outs captured during *simulated* calls of synthetic scenario customers do not block later
+            # simulations (so demos are repeatable); any suppression blocks real calls.
+            suppressed = bool(sup_sources - {"simulated_call"}) if mode == "simulation" else bool(sup_sources)
             now = datetime.now(UTC)
             q = select(func.count()).select_from(m.Call).where(m.Call.customer_id == cust.id, m.Call.mode == "phone")
             today = (await db.execute(q.where(m.Call.started_at >= now - timedelta(days=1)))).scalar_one()
@@ -607,7 +610,8 @@ class CallManager:
         priced = estimate(usage, table)
         metrics = {"turns": live.turn_metrics, "usage": priced, "simulated": live.simulated,
                    "estimated_cost_inr": round(sum(u["estimated_cost_inr"] or 0 for u in priced), 4),
-                   "pricing_placeholder": any(u["is_placeholder"] for u in priced)}
+                   "pricing_placeholder": any(u["is_placeholder"] for u in priced),
+                   "speech": self._speech(live, duration)}
         snap = live.state_view() if eng else {}
         call_id = live.id
 
@@ -675,6 +679,22 @@ class CallManager:
                                  "is_placeholder": r.is_placeholder} for r in rows] or None)
         except Exception:
             return price_table(None)
+
+    @staticmethod
+    def _speech(live: LiveCall, duration_s: float) -> dict[str, Any]:
+        if live.simulated:
+            u = live.sim_usage or {}
+            cust, ai = float(u.get("customer_speech_s", 0)), float(u.get("ai_speech_s", 0))
+            # Simulated timings are nominal (independent of playback speed), so silence is the scripted pauses.
+            return {"customer_s": round(cust, 1), "ai_s": round(ai, 1),
+                    "silence_s": round(float(u.get("silence_s", 0)), 1), "measured": False}
+        if live.pipeline is not None:
+            cust, ai = live.pipeline.usage.customer_speech_s, live.pipeline.usage.ai_speech_s
+        else:
+            cust = ai = 0.0
+        return {"customer_s": round(cust, 1), "ai_s": round(ai, 1),
+                "silence_s": round(max(0.0, duration_s - cust - ai), 1),
+                "measured": not live.simulated and live.pipeline is not None}
 
     def _usage_rows(self, live: LiveCall, duration_s: float) -> list[dict[str, Any]]:
         rows: list[dict[str, Any]] = []

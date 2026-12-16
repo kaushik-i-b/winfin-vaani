@@ -173,6 +173,8 @@ async def _suppression(db: AsyncSession, p: dict[str, Any]) -> None:
         )).scalar_one_or_none()
         if not exists:
             db.add(m.SuppressionEntry(**p))
+    if p.get("source") == "simulated_call":
+        return  # simulated opt-outs of synthetic demo customers do not revoke their demo consent
     for c in (await db.execute(select(m.ConsentRecord).where(
         m.ConsentRecord.tenant_id == p["tenant_id"], m.ConsentRecord.phone_hash == p["phone_hash"],
         m.ConsentRecord.revoked_at.is_(None)))).scalars():

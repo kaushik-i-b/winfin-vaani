@@ -167,6 +167,7 @@ def disposition_for(end_reason: str | None, interest: bool | None) -> str:
         "operator_ended": "operator_ended",
         "do_not_call": "opted_out",
         "provider_failure": "technical_failure",
+        "internal_error": "technical_failure",
     }
     return mapping.get(end_reason or "", "incomplete")
 

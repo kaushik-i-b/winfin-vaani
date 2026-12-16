@@ -2,19 +2,23 @@ from __future__ import annotations
 
 from datetime import datetime
 from typing import Any, Literal
+from urllib.parse import urlparse
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from winfin_contracts.events import AuditEventType
 from winfin_contracts.providers import ProviderError
 
 from ..db import models as m
 from ..db.session import get_db
 from ..deps import get_state, require
 from ..security import Principal
-from ..services.audit import row_to_dict
+from ..services.audit import append_event, row_to_dict
 from ..services.calls import CallRejected, ProviderUnavailable
 from ..services.reports import generate_and_store, report_csv, report_pdf
 from ..services.scenarios import SCENARIOS
@@ -208,3 +212,54 @@ async def regenerate_report(call_id: str, user: Principal = Depends(require("rep
     if call is None or call.tenant_id != user.tenant_id:
         raise HTTPException(404, "call not found")
     return await generate_and_store(db, call_id)
+
+
+RECORDING_HOSTS = ("exotel.com", "exotel.in")
+
+
+@router.get("/calls/{call_id}/recording")
+async def recording(call_id: str, request: Request, user: Principal = Depends(require("recordings:play")),
+                    db: AsyncSession = Depends(get_db)):  # noqa: ANN201
+    """Stream an authorised call recording from the telephony provider. Every access is audited.
+
+    Recordings exist only for real calls with recording consent and ENABLE_RECORDING=true;
+    simulated calls never have audio recordings.
+    """
+    call = await db.get(m.Call, call_id)
+    if call is None or call.tenant_id != user.tenant_id:
+        raise HTTPException(404, "call not found")
+    if not call.recording_authorised:
+        raise HTTPException(404, "no authorised recording for this call")
+    rec = (await db.execute(select(m.CallRecording).where(m.CallRecording.call_id == call_id,
+                                                          m.CallRecording.authorised.is_(True))
+                            .order_by(m.CallRecording.created_at.desc()))).scalars().first()
+    if rec is None or not rec.provider_url:
+        raise HTTPException(404, "recording not yet available from the telephony provider")
+    host = (urlparse(rec.provider_url).hostname or "").lower()
+    if urlparse(rec.provider_url).scheme != "https" or not any(host == h or host.endswith("." + h)
+                                                                for h in RECORDING_HOSTS):
+        raise HTTPException(502, "recording URL is not on an allowed telephony host")
+    s = get_state(request).settings
+    if not (s.exotel_api_key and s.exotel_api_token):
+        raise HTTPException(409, "Exotel credentials not configured; cannot fetch recording")
+    await append_event(db, call_id=call_id, event_type=AuditEventType.OPERATOR_ACTION, component="recordings",
+                       provider="exotel", data={"action": "recording_played", "user_id": user.user_id})
+    await db.commit()
+    client = httpx.AsyncClient(timeout=30, follow_redirects=True)
+    upstream = await client.send(client.build_request("GET", rec.provider_url,
+                                                      auth=(s.exotel_api_key, s.exotel_api_token)), stream=True)
+    if upstream.status_code != 200:
+        await upstream.aclose()
+        await client.aclose()
+        raise HTTPException(502, f"telephony provider returned {upstream.status_code} for the recording")
+
+    async def body():  # noqa: ANN202
+        try:
+            async for chunk in upstream.aiter_bytes():
+                yield chunk
+        finally:
+            await upstream.aclose()
+            await client.aclose()
+
+    return StreamingResponse(body(), media_type=upstream.headers.get("content-type", "audio/mpeg"),
+                             headers={"Cache-Control": "no-store"})
