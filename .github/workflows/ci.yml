@@ -1,0 +1,114 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# CI never needs provider credentials: all provider tests are offline contract tests and the
+# suite blocks external network access. Deployment credentials, when a deploy job is added,
+# must come from GitHub Secrets / environments only.
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: winfin
+          POSTGRES_PASSWORD: winfin
+          POSTGRES_DB: winfin_vaani_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U winfin" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+asyncpg://winfin:winfin@localhost:5432/winfin_vaani_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.12", enable-cache: true }
+      - run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check apps packages tests
+      - name: Migrate test database
+        working-directory: apps/api
+        env: { DATABASE_URL: postgresql+asyncpg://winfin:winfin@localhost:5432/winfin_vaani_test }
+        run: uv run alembic upgrade head
+      - name: Unit, contract and integration tests
+        run: uv run pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, web]
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: winfin, POSTGRES_PASSWORD: winfin, POSTGRES_DB: winfin_vaani }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U winfin" --health-interval 5s --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://winfin:winfin@localhost:5432/winfin_vaani
+      APP_MODE: simulation
+      ENABLE_REAL_CALLS: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.12", enable-cache: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: apps/web/package-lock.json }
+      - run: uv sync --frozen --no-dev
+      - name: Start API (simulation mode, no provider keys)
+        working-directory: apps/api
+        run: |
+          uv run alembic upgrade head
+          nohup uv run uvicorn winfin_api.main:app --port 8000 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS localhost:8000/api/health && break; sleep 1; done
+      - name: Install web + browser
+        working-directory: apps/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Playwright (simulation only)
+        working-directory: apps/web
+        env: { E2E_BASE_URL: "http://127.0.0.1:5173" }
+        run: |
+          nohup npm run dev -- --host 127.0.0.1 --port 5173 > /tmp/web.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:5173/ > /dev/null && break; sleep 1; done
+          npm run test:e2e
+      - if: failure()
+        run: tail -200 /tmp/api.log
+
+  docker:
+    runs-on: ubuntu-latest
+    needs: [backend, web]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build images
+        run: docker compose build
+      - name: Boot in simulation mode and smoke test
+        run: |
+          docker compose up -d
+          for i in $(seq 1 90); do curl -fsS localhost:8080/api/health && break; sleep 2; done
+          curl -fsS localhost:8080/ | grep -q "<div id=\"root\""
+          docker compose logs api | tail -50
+      - if: always()
+        run: docker compose down -v
