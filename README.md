@@ -80,7 +80,7 @@ uv run python tests/performance/load_simulation.py --calls 40 --concurrency 20
 3. **Browser voice:** with STT and TTS keys set, choose **Browser voice** in Live Call Studio.
 4. **Phone:** configure Exotel, the public HTTPS/WSS URLs, `ALLOWED_TEST_NUMBERS` and
    `ENABLE_REAL_CALLS=true`. See [docs/EXOTEL_SETUP.md](docs/EXOTEL_SETUP.md).
-5. **Deploy in India:** see [docs/DEPLOYMENT_INDIA.md](docs/DEPLOYMENT_INDIA.md).
+5. **Deploy in India:** on a free Oracle Cloud ARM server, follow [docs/DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md) (one command: `scripts/deploy_server.sh`). For any other cloud, see [docs/DEPLOYMENT_INDIA.md](docs/DEPLOYMENT_INDIA.md).
 
 Real modes never fall back to simulation. If a provider is missing, the call is refused (HTTP 409) and
 the reason is shown.
@@ -110,7 +110,7 @@ docs/                        Setup, deployment, compliance, troubleshooting, roa
 - [ROADMAP.md](ROADMAP.md) and [docs/SELF_HOSTED_VOICE_ROADMAP.md](docs/SELF_HOSTED_VOICE_ROADMAP.md)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PROVIDERS.md](docs/PROVIDERS.md)
 - [docs/SARVAM_SETUP.md](docs/SARVAM_SETUP.md), [docs/EXOTEL_SETUP.md](docs/EXOTEL_SETUP.md)
-- [docs/DEPLOYMENT_INDIA.md](docs/DEPLOYMENT_INDIA.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
+- [docs/DEPLOY_ORACLE.md](docs/DEPLOY_ORACLE.md), [docs/DEPLOYMENT_INDIA.md](docs/DEPLOYMENT_INDIA.md), [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md)
 - [docs/COMPLIANCE.md](docs/COMPLIANCE.md)
 
 ## Important notices

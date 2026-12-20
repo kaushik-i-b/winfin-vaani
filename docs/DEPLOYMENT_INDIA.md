@@ -3,6 +3,10 @@
 This guide deploys Vaani on a single VM in an Indian cloud region with Docker Compose. That is enough for
 pilots of a few dozen concurrent calls. For larger volumes, see the scaling notes at the end.
 
+**Shortcut:** on a fresh Ubuntu server, `sudo DOMAIN=... EMAIL=... ./scripts/deploy_server.sh` performs
+sections 2 and 3 (Docker, secrets in `.env`, start-up, nginx + Let's Encrypt). For Oracle Cloud's free ARM
+server, see [DEPLOY_ORACLE.md](DEPLOY_ORACLE.md).
+
 ## 1. Infrastructure
 
 | Item | Recommendation |

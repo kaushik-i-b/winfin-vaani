@@ -8,6 +8,9 @@ from typing import Literal
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+# Seeded demo users get this password unless DEMO_PASSWORD is set; refused in production.
+DEFAULT_DEMO_PASSWORD = "Vaani@2026"
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore", env_ignore_empty=True)
@@ -67,7 +70,7 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     otel_exporter_otlp_endpoint: str | None = None
     seed_demo_data: bool = True
-    demo_password: str = "Vaani@2026"
+    demo_password: str = DEFAULT_DEMO_PASSWORD
 
     @property
     def allowlist(self) -> tuple[str, ...]:

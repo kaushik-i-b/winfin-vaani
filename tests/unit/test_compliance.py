@@ -1,7 +1,7 @@
 """PII redaction, AI-utterance policy gate (every template, every language) and calling eligibility."""
 from __future__ import annotations
 
-from datetime import UTC, datetime, time, timedelta
+from datetime import datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -85,7 +85,7 @@ def test_policy_allows_disclaimer_and_in_band_rate() -> None:
 
 # ------------------------------------------------------------------ calling eligibility
 def _consent(**kw: object) -> ConsentInfo:
-    base = dict(granted=True, purpose="loan_marketing", captured_at=datetime.now(UTC) - timedelta(days=3))
+    base = dict(granted=True, purpose="loan_marketing", captured_at=_at(11) - timedelta(days=3))
     base.update(kw)
     return ConsentInfo(**base)  # type: ignore[arg-type]
 
@@ -108,8 +108,8 @@ def test_eligible_simulation() -> None:
 @pytest.mark.parametrize("kw", [
     {"consent": None},
     {"consent": _consent(granted=False)},
-    {"consent": _consent(revoked_at=datetime.now(UTC) - timedelta(hours=1))},
-    {"consent": _consent(expires_at=datetime.now(UTC) - timedelta(days=1))},
+    {"consent": _consent(revoked_at=_at(11) - timedelta(hours=1))},
+    {"consent": _consent(expires_at=_at(11) - timedelta(days=1))},
     {"consent": _consent(purpose="unrelated_purpose")},
     {"suppressed": True},
     {"number": "12345"},

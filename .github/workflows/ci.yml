@@ -98,17 +98,37 @@ jobs:
         run: tail -200 /tmp/api.log
 
   docker:
-    runs-on: ubuntu-latest
+    # Runs the real server setup script (scripts/deploy_server.sh) on x86 and on ARM: the arm64 leg matches
+    # an Oracle Cloud Ampere A1 VM. Package install / firewall steps are skipped (runners ship Docker).
+    name: docker (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: amd64, runner: ubuntu-latest }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
     needs: [backend, web]
     steps:
       - uses: actions/checkout@v4
-      - name: Build images
-        run: docker compose build
-      - name: Boot in simulation mode and smoke test
+      - name: Deploy with scripts/deploy_server.sh (production settings, simulation mode)
+        run: sudo SKIP_PACKAGES=1 ./scripts/deploy_server.sh
+      - name: Smoke test console, login and a simulated call
         run: |
-          docker compose up -d
-          for i in $(seq 1 90); do curl -fsS localhost:8080/api/health && break; sleep 2; done
-          curl -fsS localhost:8080/ | grep -q "<div id=\"root\""
-          docker compose logs api | tail -50
+          uname -m
+          curl -fsS localhost/ | grep -q "<div id=\"root\""
+          PW=$(sudo grep '^DEMO_PASSWORD=' .env | cut -d= -f2)
+          TOKEN=$(curl -fsS localhost/api/auth/login -H 'content-type: application/json' \
+            -d "{\"email\":\"admin@winfin.demo\",\"password\":\"$PW\"}" | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
+          CALL=$(curl -fsS localhost/api/calls -H "authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            -d '{"mode":"simulation","scenario_code":"S03","speed":0}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["call"]["id"])')
+          for i in $(seq 1 60); do
+            STATUS=$(curl -fsS localhost/api/calls/$CALL -H "authorization: Bearer $TOKEN" | python3 -c 'import sys,json;c=json.load(sys.stdin)["call"];print(c["status"], c.get("disposition"))')
+            case "$STATUS" in completed\ qualified_callback) break;; esac; sleep 1
+          done
+          echo "call: $STATUS"; test "$STATUS" = "completed qualified_callback"
+          curl -fsS localhost/api/audit/verify/$CALL -H "authorization: Bearer $TOKEN" | python3 -c 'import sys,json;d=json.load(sys.stdin);print(d);assert d["valid"]'
+      - if: always()
+        run: docker compose logs --tail 80 api
       - if: always()
         run: docker compose down -v

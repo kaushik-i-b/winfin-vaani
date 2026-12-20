@@ -14,7 +14,7 @@ from sqlalchemy import text
 
 from winfin_providers.registry import ProviderConfig, ProviderRegistry
 
-from .config import get_settings
+from .config import DEFAULT_DEMO_PASSWORD, get_settings
 from .db.session import dispose, session_factory
 from .deps import AppState
 from .routers import auth, calls, data, insights, ws
@@ -48,6 +48,8 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
     configure_logging(s.log_level)
     if s.is_production and s.jwt_secret.startswith("dev-only"):
         raise RuntimeError("JWT_SECRET must be set in production")
+    if s.is_production and s.seed_demo_data and s.demo_password == DEFAULT_DEMO_PASSWORD:
+        raise RuntimeError("DEMO_PASSWORD must be changed from the default in production (or set SEED_DEMO_DATA=false)")
     factory = session_factory()
     if s.seed_demo_data:
         from .seed import seed

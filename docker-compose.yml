@@ -63,7 +63,9 @@ services:
     environment: { API_UPSTREAM: "api:8000" }
     depends_on:
       api: { condition: service_healthy }
-    ports: ["${WEB_PORT:-8080}:80"]
+    # WEB_BIND=127.0.0.1 keeps the console private behind a host TLS proxy (Docker-published ports bypass
+    # the host firewall); scripts/deploy_server.sh sets it when a domain is configured.
+    ports: ["${WEB_BIND:-0.0.0.0}:${WEB_PORT:-8080}:80"]
     restart: unless-stopped
 
   temporal:
