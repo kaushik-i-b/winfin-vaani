@@ -1,4 +1,4 @@
-# Winfin Vaani backend image (API + media WebSockets; also the Temporal workflow worker).
+# Winfin Ojji backend image (API + media WebSockets; also the Temporal workflow worker).
 ARG PYTHON_IMAGE=python:3.12-slim
 FROM ${PYTHON_IMAGE} AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
@@ -16,9 +16,9 @@ COPY apps/workflow-worker ./apps/workflow-worker
 COPY scripts/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN uv sync --frozen --no-dev --no-editable \
  && chmod +x /usr/local/bin/docker-entrypoint.sh \
- && useradd --system --uid 10001 vaani
+ && useradd --system --uid 10001 ojji
 ENV PATH="/app/.venv/bin:$PATH"
-USER vaani
+USER ojji
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=40s --retries=5 \
   CMD python -c "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=4).status==200 else 1)"

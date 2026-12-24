@@ -1,8 +1,8 @@
-# Winfin Vaani
+# Winfin Ojji
 
 **Multilingual AI voice sales platform for Indian banks and NBFCs.** Built by Winfin Technologies.
 
-Vaani holds natural loan-sales conversations in **Kannada, Gujarati, Hindi, Marathi and Indian English**,
+Ojji holds natural loan-sales conversations in **Kannada, Gujarati, Hindi, Marathi and Indian English**,
 including code-mixed speech and lakh/crore amounts. It discloses that it is an AI at the start of every
 call, qualifies the customer, gives indicative EMIs from deterministic calculators, handles objections,
 books callbacks or hands over to a human, and writes a tamper-evident audit trail of every step.
@@ -34,7 +34,7 @@ docker compose up --build
 ```
 
 Open <http://localhost:8080> and sign in as `admin@winfin.demo` with the `DEMO_PASSWORD` from `.env`
-(default `Vaani@2026`; change it). Go to **Live Call Studio**, pick a scenario and press **Start call**.
+(default `Ojji@2026`; change it). Go to **Live Call Studio**, pick a scenario and press **Start call**.
 
 Demo users: `admin@`, `supervisor@`, `operator@`, `compliance@`, `viewer@` on `winfin.demo`.
 
@@ -120,5 +120,5 @@ docs/                        Setup, deployment, compliance, troubleshooting, roa
   offers, sanctions or approvals; the lender decides.
 - Prices in Cost Analytics are **placeholders** until you enter your contracted rates. Costs are estimates,
   never invoices.
-- Vaani does not claim regulatory certification. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for the
+- Ojji does not claim regulatory certification. See [docs/COMPLIANCE.md](docs/COMPLIANCE.md) for the
   controls implemented and the responsibilities that stay with the deploying institution.

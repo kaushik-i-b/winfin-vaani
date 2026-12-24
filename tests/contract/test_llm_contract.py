@@ -11,7 +11,7 @@ from winfin_conversation.tools import LLM_TOOL_SPECS
 from winfin_providers.assemblyai import build_url, parse_message
 from winfin_providers.llm import GeminiProvider, OpenAIProvider
 
-MSGS = [ChatMessage("system", "You are Vaani, an AI voice assistant."), ChatMessage("user", "I need 5 lakh")]
+MSGS = [ChatMessage("system", "You are Ojji, an AI voice assistant."), ChatMessage("user", "I need 5 lakh")]
 
 
 def _offline_openai(handler) -> OpenAIProvider:  # noqa: ANN001
@@ -92,7 +92,7 @@ def test_gemini_request_built_with_sdk_types() -> None:
     msgs = MSGS + [ChatMessage("assistant", "", tool_calls=[ToolCall("1", "calculate_emi", {"principal": 1})]),
                    ChatMessage("tool", '{"emi": 1}', tool_call_id="1", name="calculate_emi")]
     system, contents, decls = GeminiProvider.build_request(msgs, tools)
-    assert system.startswith("You are Vaani")
+    assert system.startswith("You are Ojji")
     assert all(isinstance(c, types.Content) for c in contents)
     assert [c.role for c in contents] == ["user", "model", "user"]
     assert contents[1].parts[0].function_call.name == "calculate_emi"

@@ -27,7 +27,7 @@ export const useAuth = create<AuthState>()(
       logout: () => set({ token: null, user: null }),
       can: (perm) => !!get().user?.permissions.includes(perm),
     }),
-    { name: "winfin-vaani-auth", partialize: (s) => ({ token: s.token, user: s.user }) },
+    { name: "winfin-ojji-auth", partialize: (s) => ({ token: s.token, user: s.user }) },
   ),
 );
 
@@ -46,6 +46,6 @@ export const useUI = create<UIState>()(
       setAuditOpen: (auditOpen) => set({ auditOpen }),
       setShowTranslation: (showTranslation) => set({ showTranslation }),
     }),
-    { name: "winfin-vaani-ui" },
+    { name: "winfin-ojji-ui" },
   ),
 );

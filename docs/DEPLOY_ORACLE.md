@@ -1,10 +1,10 @@
 # Deploying on Oracle Cloud Always Free (Ampere A1)
 
-This puts Vaani on Oracle's free ARM server in an Indian region, with HTTPS, in about 30 minutes. It runs
+This puts Ojji on Oracle's free ARM server in an Indian region, with HTTPS, in about 30 minutes. It runs
 in **simulation mode**: no provider keys, no real calls, no running cost beyond the free server.
 
 > Free-tier terms change. In 2026 several sources report the Always Free ARM allowance as **2 OCPU / 12 GB**
-> (it was 4 OCPU / 24 GB). Vaani needs about 2–4 GB RAM, so either is enough. Check the limits shown in your
+> (it was 4 OCPU / 24 GB). Ojji needs about 2–4 GB RAM, so either is enough. Check the limits shown in your
 > own console.
 
 ## 1. Create the account
@@ -42,12 +42,12 @@ by default.)
 ## 4. A domain name (needed for HTTPS and for Exotel)
 
 Any domain or subdomain works. Point its **A record** at the server's public IP. A free option is a
-DuckDNS subdomain (e.g. `winfin-vaani.duckdns.org`). Wait until `ping your-domain` shows the server's IP.
+DuckDNS subdomain (e.g. `winfin-ojji.duckdns.org`). Wait until `ping your-domain` shows the server's IP.
 
 You can skip this and use plain HTTP on the IP address for a first look. Browser microphone access
 (browser voice) and Exotel streaming both require HTTPS, though.
 
-## 5. Install Vaani
+## 5. Install Ojji
 
 From your computer (use the key you downloaded):
 
@@ -62,7 +62,7 @@ On the server:
 git clone https://github.com/kaushik-i-b/winfin-vaani.git
 cd winfin-vaani
 git checkout feature/winfin-vaani-mvp      # until the pull request is merged into main
-sudo DOMAIN=winfin-vaani.duckdns.org EMAIL=you@example.com ./scripts/deploy_server.sh
+sudo DOMAIN=winfin-ojji.duckdns.org EMAIL=you@example.com ./scripts/deploy_server.sh
 ```
 
 Without a domain: `sudo ./scripts/deploy_server.sh`, then open `http://<server-public-ip>/`.
@@ -88,7 +88,7 @@ with that password. It is also stored as `DEMO_PASSWORD` in `~/winfin-vaani/.env
 | Status | `docker compose ps` and `curl -s localhost:8080/api/health` (`localhost/` without a domain) |
 | Logs | `docker compose logs -f api` |
 | Restart | `docker compose restart` |
-| Backup the database | `docker compose exec -T postgres pg_dump -U winfin winfin_vaani \| gzip > vaani-$(date +%F).sql.gz` |
+| Backup the database | `docker compose exec -T postgres pg_dump -U winfin winfin_vaani \| gzip > ojji-$(date +%F).sql.gz` |
 | Stop everything | `docker compose down` (add `-v` only if you want to delete the database) |
 
 The containers restart automatically after a reboot. The certificate renews automatically (certbot's timer).

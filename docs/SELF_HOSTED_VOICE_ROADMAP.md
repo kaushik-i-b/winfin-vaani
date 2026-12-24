@@ -1,6 +1,6 @@
 # Self-hosted voice roadmap
 
-Vaani talks to every speech and language model through provider interfaces in
+Ojji talks to every speech and language model through provider interfaces in
 `packages/contracts/src/winfin_contracts/providers.py`:
 
 - `SpeechToTextProvider`

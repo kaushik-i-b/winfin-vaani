@@ -1,6 +1,6 @@
 # Deployment guide (Indian region)
 
-This guide deploys Vaani on a single VM in an Indian cloud region with Docker Compose. That is enough for
+This guide deploys Ojji on a single VM in an Indian cloud region with Docker Compose. That is enough for
 pilots of a few dozen concurrent calls. For larger volumes, see the scaling notes at the end.
 
 **Shortcut:** on a fresh Ubuntu server, `sudo DOMAIN=... EMAIL=... ./scripts/deploy_server.sh` performs
@@ -15,7 +15,7 @@ server, see [DEPLOY_ORACLE.md](DEPLOY_ORACLE.md).
 | VM | 4 vCPU / 8 GB RAM to start (Ubuntu 24.04 LTS). Run `tests/performance/load_simulation.py` and live pilots to size further. |
 | Database | Managed PostgreSQL 16 in the same region (encrypted at rest, automated backups, private network), or the compose `postgres` service for pilots. |
 | Network | Public 443 only (TLS edge). Ports 8000/8080 bound to localhost. SSH restricted to your IPs. |
-| DNS + TLS | e.g. `vaani.<bank-domain>`, certificate from Let's Encrypt or the bank's CA. Exotel needs a valid public certificate for `wss://`. |
+| DNS + TLS | e.g. `ojji.<bank-domain>`, certificate from Let's Encrypt or the bank's CA. Exotel needs a valid public certificate for `wss://`. |
 
 ## 2. Install
 
@@ -33,9 +33,9 @@ Edit `.env`:
 - `WEBHOOK_SECRET` set to a random value.
 - `DEMO_PASSWORD` changed, or `SEED_DEMO_DATA=false` for a clean tenant.
 - `POSTGRES_PASSWORD` set to a strong value, or `DATABASE_URL` pointed at managed PostgreSQL.
-- `CORS_ORIGINS=https://vaani.<bank-domain>`.
+- `CORS_ORIGINS=https://ojji.<bank-domain>`.
 - Provider keys as needed (see [SARVAM_SETUP.md](SARVAM_SETUP.md), [EXOTEL_SETUP.md](EXOTEL_SETUP.md)).
-- `PUBLIC_BASE_URL=https://vaani.<bank-domain>` and `PUBLIC_WEBSOCKET_URL=wss://vaani.<bank-domain>`.
+- `PUBLIC_BASE_URL=https://ojji.<bank-domain>` and `PUBLIC_WEBSOCKET_URL=wss://ojji.<bank-domain>`.
 - Keep `ENABLE_REAL_CALLS=false` until the checklist in EXOTEL_SETUP.md is done.
 
 ```bash
@@ -45,8 +45,8 @@ docker compose ps && curl -s localhost:8080/api/health
 
 ## 3. TLS edge
 
-Copy `infrastructure/nginx/tls-edge.conf.example` to `/etc/nginx/sites-enabled/vaani.conf` and set your
-domain. Then run `sudo certbot --nginx -d vaani.<bank-domain>` and `sudo nginx -t && sudo systemctl reload nginx`.
+Copy `infrastructure/nginx/tls-edge.conf.example` to `/etc/nginx/sites-enabled/ojji.conf` and set your
+domain. Then run `sudo certbot --nginx -d ojji.<bank-domain>` and `sudo nginx -t && sudo systemctl reload nginx`.
 WebSocket upgrade headers and a one-hour read timeout are already in the example.
 
 ## 4. Secrets and CI/CD

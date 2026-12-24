@@ -1,7 +1,7 @@
 [project]
-name = "winfin-vaani"
+name = "winfin-ojji"
 version = "0.1.0"
-description = "Winfin Vaani - multilingual AI voice sales platform (modular monolith backend)"
+description = "Winfin Ojji - multilingual AI voice sales platform (modular monolith backend)"
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "fastapi>=0.115,<1",

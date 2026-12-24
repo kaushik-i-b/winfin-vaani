@@ -37,7 +37,7 @@ export function Transcript({ items, partial, metrics, showTranslation, highlight
           return (
             <div key={u.utterance_id} id={`u-${u.utterance_id}`} className={`utt ${u.speaker} ${u.interrupted ? "interrupted" : ""} ${highlightId === u.utterance_id ? "hl" : ""}`}>
               <div className="meta">
-                <span className="who">{u.speaker === "ai" ? "Vaani (AI)" : "Customer"}</span>
+                <span className="who">{u.speaker === "ai" ? "Ojji (AI)" : "Customer"}</span>
                 <span>{clock(u.ts)}</span>
                 <span>{langName(u.language)}</span>
                 {u.interrupted && <span className="pill err">interrupted</span>}

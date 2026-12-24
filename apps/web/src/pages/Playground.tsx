@@ -8,27 +8,27 @@ import { inr, LANGS, ms } from "../lib/format";
 
 const SAMPLES: Record<string, { label: string; text: string }[]> = {
   "kn-IN": [
-    { label: "Greeting + disclosure", text: "ನಮಸ್ಕಾರ, ನಾನು ವಾಣಿ, ವಿನ್‌ಫಿನ್‌ನ AI ಸಹಾಯಕಿ. ಈ ಕರೆ ಸಾಲದ ಮಾಹಿತಿಗಾಗಿ." },
+    { label: "Greeting + disclosure", text: "ನಮಸ್ಕಾರ, ನಾನು ಒಜ್ಜಿ, ವಿನ್‌ಫಿನ್‌ನ AI ಸಹಾಯಕಿ. ಈ ಕರೆ ಸಾಲದ ಮಾಹಿತಿಗಾಗಿ." },
     { label: "Currency", text: "ಹತ್ತು ಲಕ್ಷ ರೂಪಾಯಿಗೆ ಐದು ವರ್ಷಕ್ಕೆ ಅಂದಾಜು EMI ತಿಂಗಳಿಗೆ ಇಪ್ಪತ್ತೊಂದು ಸಾವಿರ ಒಂಬೈನೂರ ತೊಂಬತ್ತಮೂರು ರೂಪಾಯಿ." },
     { label: "Code-mixed", text: "ನಿಮ್ಮ monthly salary ಎಷ್ಟು ಅಂತ ಹೇಳ್ತೀರಾ? ಇದು ಕೇವಲ indicative calculation." },
   ],
   "gu-IN": [
-    { label: "Greeting + disclosure", text: "નમસ્તે, હું વાણી છું, વિનફિનની AI સહાયક. આ કૉલ લોનની માહિતી માટે છે." },
+    { label: "Greeting + disclosure", text: "નમસ્તે, હું ઓજ્જી છું, વિનફિનની AI સહાયક. આ કૉલ લોનની માહિતી માટે છે." },
     { label: "Currency", text: "પચ્ચીસ લાખ રૂપિયાની લોન માટે અંદાજિત EMI દર મહિને આશરે સાઠ હજાર રૂપિયા થાય." },
     { label: "Code-mixed", text: "તમારો business કેટલા વર્ષથી ચાલે છે? GST registration છે?" },
   ],
   "hi-IN": [
-    { label: "Greeting + disclosure", text: "नमस्ते, मैं वाणी हूँ, विनफिन की AI सहायक। यह कॉल लोन की जानकारी के लिए है।" },
+    { label: "Greeting + disclosure", text: "नमस्ते, मैं ओज्जी हूँ, विनफिन की AI सहायक। यह कॉल लोन की जानकारी के लिए है।" },
     { label: "Currency", text: "आठ लाख रुपये के लोन पर पाँच साल के लिए अनुमानित EMI लगभग सत्रह हज़ार पाँच सौ रुपये होगी।" },
     { label: "Code-mixed", text: "आपकी monthly income कितनी है? ये सिर्फ़ एक indicative estimate है, final approval lender देगा।" },
   ],
   "mr-IN": [
-    { label: "Greeting + disclosure", text: "नमस्कार, मी वाणी, विनफिनची AI सहाय्यक. हा कॉल कर्जाच्या माहितीसाठी आहे." },
+    { label: "Greeting + disclosure", text: "नमस्कार, मी ओज्जी, विनफिनची AI सहाय्यक. हा कॉल कर्जाच्या माहितीसाठी आहे." },
     { label: "Currency", text: "पंधरा लाख रुपयांच्या कर्जासाठी अंदाजे EMI दरमहा बत्तीस हजार नऊशे एकोणनव्वद रुपये." },
     { label: "Code-mixed", text: "तुमचा सध्याचा EMI किती आहे? Car loan चालू आहे का?" },
   ],
   "en-IN": [
-    { label: "Greeting + disclosure", text: "Hello, I'm Vaani, an AI assistant calling on behalf of Winfin. This call is about loan information." },
+    { label: "Greeting + disclosure", text: "Hello, I'm Ojji, an AI assistant calling on behalf of Winfin. This call is about loan information." },
     { label: "Currency", text: "For a loan of ten lakh rupees over five years, the indicative EMI is about twenty-one thousand nine hundred and ninety-three rupees a month." },
     { label: "Mixed", text: "Main samajh sakti hoon. Shall I schedule a callback tomorrow at eleven a.m.?" },
   ],

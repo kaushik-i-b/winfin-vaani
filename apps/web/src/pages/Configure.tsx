@@ -71,7 +71,7 @@ export function AgentConfig() {
   return (
     <AppShell title="AI Agent Configuration">
       <div className="wv-grid k2">
-        <Panel title={`Agent: ${a?.name ?? "Vaani"}`} sub="persona & guardrails">
+        <Panel title={`Agent: ${a?.name ?? "Ojji"}`} sub="persona & guardrails">
           <div className="stack">
             <div>{a?.persona}</div>
             <dl className="kv">

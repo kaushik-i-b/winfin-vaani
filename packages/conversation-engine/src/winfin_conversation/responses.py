@@ -13,15 +13,15 @@ from typing import Any
 
 R: dict[str, dict[str, str]] = {
     "greeting_disclosure": {
-        "en-IN": "Hello {name}, this is Vaani, an AI voice assistant from Winfin, calling on behalf of {lender}. "
+        "en-IN": "Hello {name}, this is Ojji, an AI voice assistant from Winfin, calling on behalf of {lender}. "
         "Is it a good time to talk for two minutes about a {product}?",
-        "hi-IN": "नमस्ते {name} जी, मैं वाणी हूँ, Winfin की AI voice assistant, {lender} की तरफ़ से call कर रही हूँ। "
+        "hi-IN": "नमस्ते {name} जी, मैं ओज्जी हूँ, Winfin की AI voice assistant, {lender} की तरफ़ से call कर रही हूँ। "
         "क्या {product} के बारे में दो मिनट बात कर सकते हैं?",
-        "kn-IN": "ನಮಸ್ಕಾರ {name} ಅವರೇ, ನಾನು ವಾಣಿ, Winfin ನ AI voice assistant, {lender} ಪರವಾಗಿ call ಮಾಡ್ತಾ ಇದ್ದೀನಿ. "
+        "kn-IN": "ನಮಸ್ಕಾರ {name} ಅವರೇ, ನಾನು ಒಜ್ಜಿ, Winfin ನ AI voice assistant, {lender} ಪರವಾಗಿ call ಮಾಡ್ತಾ ಇದ್ದೀನಿ. "
         "{product} ಬಗ್ಗೆ ಎರಡು ನಿಮಿಷ ಮಾತಾಡಬಹುದಾ?",
-        "gu-IN": "નમસ્તે {name}, હું વાણી છું, Winfin ની AI voice assistant, {lender} તરફથી call કરી રહી છું. "
+        "gu-IN": "નમસ્તે {name}, હું ઓજ્જી છું, Winfin ની AI voice assistant, {lender} તરફથી call કરી રહી છું. "
         "{product} વિશે બે મિનિટ વાત કરી શકીએ?",
-        "mr-IN": "नमस्कार {name}, मी वाणी, Winfin ची AI voice assistant, {lender} च्या वतीने call करतेय. "
+        "mr-IN": "नमस्कार {name}, मी ओज्जी, Winfin ची AI voice assistant, {lender} च्या वतीने call करतेय. "
         "{product} बद्दल दोन मिनिटं बोलू शकतो का?",
     },
     "recording_notice": {

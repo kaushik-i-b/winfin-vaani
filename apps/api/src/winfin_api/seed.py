@@ -174,10 +174,10 @@ async def _voices_and_agent(db: AsyncSession, tenant_id: str) -> None:
                                  model="bulbul:v4-flash", style=v.style, is_default=v.voice_id in defaults))
     s = get_settings()
     db.add(m.AIAgent(
-        tenant_id=tenant_id, name="Vaani", default_language="hi-IN", llm_provider=s.llm_provider,
+        tenant_id=tenant_id, name="Ojji", default_language="hi-IN", llm_provider=s.llm_provider,
         llm_model=s.openai_model if s.llm_provider == "openai" else s.gemini_model, stt_provider=s.stt_provider,
         tts_provider=s.tts_provider,
-        persona="Vaani is Winfin's AI voice assistant. She always discloses that she is an AI, speaks the customer's "
+        persona="Ojji is Winfin's AI voice assistant. She always discloses that she is an AI, speaks the customer's "
                 "language naturally, never claims to be a bank employee, never promises approval, rates or discounts, "
                 "and hands over to a human on request.",
         config={"end_of_turn_silence_ms": 300, "barge_in_min_speech_ms": 120, "silence_timeout_s": 9,

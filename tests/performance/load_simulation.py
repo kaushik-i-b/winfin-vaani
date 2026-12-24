@@ -89,7 +89,7 @@ async def main() -> None:
     ap.add_argument("--scenarios", default="S01,S02,S03,S04,S05,S06,S07,S08,S10,S11")
     ap.add_argument("--timeout", type=float, default=180)
     ap.add_argument("--email", default="admin@winfin.demo")
-    ap.add_argument("--password", default=os.environ.get("DEMO_PASSWORD", "Vaani@2026"))
+    ap.add_argument("--password", default=os.environ.get("DEMO_PASSWORD", "Ojji@2026"))
     ap.add_argument("--out", default="")
     a = ap.parse_args()
 

@@ -3,7 +3,7 @@ import { expect, type Page } from "@playwright/test";
 export async function signIn(page: Page, email = "admin@winfin.demo") {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill(process.env.DEMO_PASSWORD ?? "Vaani@2026");
+  await page.getByLabel("Password").fill(process.env.DEMO_PASSWORD ?? "Ojji@2026");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/studio$/);
 }

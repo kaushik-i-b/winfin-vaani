@@ -52,7 +52,7 @@ def configure_logging(level: str = "INFO") -> None:
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
 
-def configure_tracing(app, endpoint: str | None, service_name: str = "winfin-vaani-api") -> bool:  # noqa: ANN001
+def configure_tracing(app, endpoint: str | None, service_name: str = "winfin-ojji-api") -> bool:  # noqa: ANN001
     """Enable OTLP trace export when OTEL_EXPORTER_OTLP_ENDPOINT is set."""
     if not endpoint:
         return False

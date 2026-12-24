@@ -49,7 +49,7 @@ export function AppShell({ title, children, flush, actions }: { title: string; c
       <aside className={`wv-sidebar ${open ? "mobile-open" : ""}`} onClick={() => setOpen(false)}>
         <div className="wv-brand">
           <div className="w">WINFIN</div>
-          <div className="v">Vaani</div>
+          <div className="v">Ojji</div>
           <div className="t">AI Voice Intelligence</div>
         </div>
         <nav className="wv-nav" aria-label="Main navigation">
