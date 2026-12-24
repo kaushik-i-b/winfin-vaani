@@ -23,7 +23,7 @@ export function Waveform({ history, synthetic }: { history: { customer: number; 
       g.fillStyle = "#2f6fde"; const b = scale(p.ai); g.fillRect(x, mid, Math.max(1, bw - 1), b);
     });
     g.fillStyle = "#5d6b80"; g.font = "10px Open Sans, sans-serif";
-    g.fillText("Customer", 6, 12); g.fillText("AI (Vaani)", 6, h - 5);
+    g.fillText("Customer", 6, 12); g.fillText("AI (Ojji)", 6, h - 5);
     if (synthetic) { g.fillStyle = "#a15c00"; g.fillText("SIMULATED LEVELS", w - 108, 12); }
   }, [history, synthetic]);
   return <canvas ref={ref} className="wave" aria-label="Dual-channel audio waveform" />;

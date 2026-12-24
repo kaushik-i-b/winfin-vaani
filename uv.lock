@@ -1624,7 +1624,7 @@ wheels = [
 ]
 
 [[package]]
-name = "winfin-vaani"
+name = "winfin-ojji"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [

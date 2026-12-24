@@ -23,8 +23,8 @@ def _provider(**kw: object) -> ExotelProvider:
 
 
 def _req(**kw: object) -> OutboundCallRequest:
-    args = dict(call_id="c1", to_number="+919000000101", stream_url="wss://vaani.example.in/ws/exotel/c1?token=t",
-                status_callback_url="https://vaani.example.in/api/webhooks/exotel/status/c1?sig=s", record=False,
+    args = dict(call_id="c1", to_number="+919000000101", stream_url="wss://ojji.example.in/ws/exotel/c1?token=t",
+                status_callback_url="https://ojji.example.in/api/webhooks/exotel/status/c1?sig=s", record=False,
                 time_limit_s=600)
     args.update(kw)
     return OutboundCallRequest(**args)  # type: ignore[arg-type]

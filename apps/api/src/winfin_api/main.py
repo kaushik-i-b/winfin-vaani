@@ -14,7 +14,7 @@ from sqlalchemy import text
 
 from winfin_providers.registry import ProviderConfig, ProviderRegistry
 
-from .config import DEFAULT_DEMO_PASSWORD, get_settings
+from .config import PUBLIC_DEMO_PASSWORDS, get_settings
 from .db.session import dispose, session_factory
 from .deps import AppState
 from .routers import auth, calls, data, insights, ws
@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
     configure_logging(s.log_level)
     if s.is_production and s.jwt_secret.startswith("dev-only"):
         raise RuntimeError("JWT_SECRET must be set in production")
-    if s.is_production and s.seed_demo_data and s.demo_password == DEFAULT_DEMO_PASSWORD:
+    if s.is_production and s.seed_demo_data and s.demo_password in PUBLIC_DEMO_PASSWORDS:
         raise RuntimeError("DEMO_PASSWORD must be changed from the default in production (or set SEED_DEMO_DATA=false)")
     factory = session_factory()
     if s.seed_demo_data:
@@ -69,7 +69,7 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
     manager = CallManager(s, registry, bus, writer, factory, post_call=workflows.post_call)
     app.state.winfin = AppState(settings=s, registry=registry, bus=bus, writer=writer, manager=manager,
                                 workflows=workflows, campaigns=CampaignRunner(manager), factory=factory)
-    log.info("Winfin Vaani API ready", extra={"mode": s.app_mode, "real_calls": s.enable_real_calls})
+    log.info("Winfin Ojji API ready", extra={"mode": s.app_mode, "real_calls": s.enable_real_calls})
     yield
     for live in list(manager.calls.values()):
         if not live.finalized:
@@ -86,7 +86,7 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
 
 def create_app() -> FastAPI:
     s = get_settings()
-    app = FastAPI(title="Winfin Vaani API", version="0.1.0", lifespan=lifespan,
+    app = FastAPI(title="Winfin Ojji API", version="0.1.0", lifespan=lifespan,
                   docs_url="/api/docs", openapi_url="/api/openapi.json")
     app.add_middleware(CORSMiddleware, allow_origins=[o.strip() for o in s.cors_origins.split(",") if o.strip()],
                        allow_credentials=True, allow_methods=["*"], allow_headers=["*"])

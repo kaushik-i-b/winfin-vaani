@@ -262,7 +262,7 @@ class CallManager:
             raise ProviderUnavailable(
                 "Real mode cannot start: " + "; ".join(problems) +
                 ". Configure the providers (see docs/SARVAM_SETUP.md, docs/EXOTEL_SETUP.md) or use Simulation mode. "
-                "Winfin Vaani never falls back to simulation silently.")
+                "Winfin Ojji never falls back to simulation silently.")
         return {"stt": stt.info().name, "stt_model": stt.info().model, "tts": tts.info().name,
                 "tts_model": tts.info().model, "llm": llm.info().name, "llm_model": llm.info().model,
                 "vad": self.registry.cfg.vad_provider}

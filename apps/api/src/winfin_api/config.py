@@ -9,7 +9,9 @@ from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Seeded demo users get this password unless DEMO_PASSWORD is set; refused in production.
-DEFAULT_DEMO_PASSWORD = "Vaani@2026"
+DEFAULT_DEMO_PASSWORD = "Ojji@2026"
+# Published defaults, all refused in production. The second dates from when Ojji was called Vaani.
+PUBLIC_DEMO_PASSWORDS = (DEFAULT_DEMO_PASSWORD, "Vaani@2026")
 
 
 class Settings(BaseSettings):
@@ -17,14 +19,14 @@ class Settings(BaseSettings):
 
     app_env: Literal["development", "test", "staging", "production"] = "development"
     app_mode: Literal["simulation", "browser", "phone"] = "simulation"
-    app_name: str = "Winfin Vaani"
+    app_name: str = "Winfin Ojji"
     default_tenant_slug: str = "winfin-demo"
 
     database_url: str = "postgresql+asyncpg://winfin:winfin@localhost:5432/winfin_vaani"
     redis_url: str | None = None
     temporal_address: str | None = None
     temporal_namespace: str = "default"
-    temporal_task_queue: str = "winfin-vaani"
+    temporal_task_queue: str = "winfin-ojji"
 
     stt_provider: str = "sarvam"
     tts_provider: str = "sarvam"

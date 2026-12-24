@@ -58,7 +58,7 @@ def login(api: Any, who: str = "admin") -> dict[str, str]:
     """Tokens are cached per user: the login endpoint is rate limited (10/min) by design."""
     if who in _TOKENS:
         return _TOKENS[who]
-    r = api.post("/api/auth/login", json={"email": f"{who}@winfin.demo", "password": "Vaani@2026"})
+    r = api.post("/api/auth/login", json={"email": f"{who}@winfin.demo", "password": "Ojji@2026"})
     assert r.status_code == 200, r.text
     _TOKENS[who] = {"authorization": f"Bearer {r.json()['access_token']}"}
     return _TOKENS[who]

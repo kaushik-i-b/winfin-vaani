@@ -170,7 +170,7 @@ function RecordingPlayer({ callId }: { callId: string }) {
   const [err, setErr] = useState<string | null>(null);
   const load = async () => {
     try {
-      const res = await fetch(`/api/calls/${callId}/recording`, { headers: { Authorization: `Bearer ${JSON.parse(localStorage.getItem("winfin-vaani-auth") ?? "{}").state?.token}` } });
+      const res = await fetch(`/api/calls/${callId}/recording`, { headers: { Authorization: `Bearer ${JSON.parse(localStorage.getItem("winfin-ojji-auth") ?? "{}").state?.token}` } });
       if (!res.ok) throw new Error((await res.json()).detail ?? res.statusText);
       setUrl(URL.createObjectURL(await res.blob()));
     } catch (e) { setErr(errorText(e)); }

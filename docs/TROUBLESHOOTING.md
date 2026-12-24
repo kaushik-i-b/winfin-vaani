@@ -2,7 +2,7 @@
 
 | Symptom | Likely cause | What to do |
 | --- | --- | --- |
-| Starting a browser-voice or phone call returns **409** | STT/TTS/LLM/telephony provider not configured | Open **Integrations**; set the missing keys in `.env` and restart. Vaani never falls back to simulation. |
+| Starting a browser-voice or phone call returns **409** | STT/TTS/LLM/telephony provider not configured | Open **Integrations**; set the missing keys in `.env` and restart. Ojji never falls back to simulation. |
 | Phone call refused with **422** and a list of failed checks | Calling eligibility failed (consent, window, suppression, allowlist, `ENABLE_REAL_CALLS`) | Read the failed checks in the response or the audit log. See [COMPLIANCE.md](COMPLIANCE.md). |
 | Phone call refused with **403** | User lacks `calls:real` | Use an admin or supervisor account, or grant the permission under Administration. |
 | API exits with `JWT_SECRET must be set in production` | `APP_ENV=production` with the default secret | Set a strong `JWT_SECRET`. |

@@ -1,6 +1,6 @@
 # Compliance controls
 
-> Vaani enforces *configured controls*. It does **not** certify compliance with TRAI TCCCPR, the DPDP Act
+> Ojji enforces *configured controls*. It does **not** certify compliance with TRAI TCCCPR, the DPDP Act
 > 2023, RBI guidelines or any lender's policy. The bank's compliance team must review the controls, the
 > scripts and the current regulatory text before any production use.
 
@@ -45,7 +45,7 @@ into the suppression list, or add a registry check before going live (see ROADMA
   - `NO_TECHNICAL_LEAK`: no prompts, model names or keys
 - **Facts come from deterministic tools.** EMI, eligibility indicators and product facts come from
   `financial-tools` and the product catalogue, never from the LLM. All amounts are labelled *indicative*.
-  The products are fictional demo products; Vaani never states a real lender's offer.
+  The products are fictional demo products; Ojji never states a real lender's offer.
 - **Opt-out.** "Don't call me" (in any supported language) ends the pitch, adds the number to the
   suppression list, records consent withdrawal and closes the call politely.
 - **Human transfer.** On request, or on distress or complaint signals, the call is handed off (or a
@@ -60,7 +60,7 @@ into the suppression list, or add a registry check before going live (see ROADMA
 - **Phone numbers** are encrypted at rest (`FIELD_ENCRYPTION_KEY`, Fernet) and stored with an HMAC for
   lookup. The UI shows masked numbers.
 - **Tenant isolation.** Every query is scoped by tenant; this is covered by integration tests.
-- **Recordings** are never stored by Vaani. Playback proxies Exotel's URL, needs `recordings:play`, and every
+- **Recordings** are never stored by Ojji. Playback proxies Exotel's URL, needs `recordings:play`, and every
   playback is audited.
 
 ## 4. Audit trail

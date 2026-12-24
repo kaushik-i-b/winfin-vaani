@@ -1,6 +1,6 @@
 # Sarvam AI setup
 
-Vaani uses Sarvam for Indian-language speech:
+Ojji uses Sarvam for Indian-language speech:
 
 | Use | Model | Endpoint |
 | --- | --- | --- |
@@ -32,7 +32,7 @@ against the official `sarvamai` Python SDK (`tests/contract/test_sarvam_contract
 
 ## Notes and limits
 
-- Sarvam streaming STT returns a final transcript per speech segment and **no interim partials**. Vaani's
+- Sarvam streaming STT returns a final transcript per speech segment and **no interim partials**. Ojji's
   own VAD handles barge-in and end-of-turn, so turn-taking does not depend on partials.
 - TTS is requested at 16 kHz `linear16` and resampled to the transport rate (8 kHz for Exotel by default).
 - If Sarvam returns an error, the call does **not** switch to simulation. The error is audited

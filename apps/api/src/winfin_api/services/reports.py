@@ -265,8 +265,8 @@ def report_pdf(report: dict[str, Any]) -> bytes:
     h = ParagraphStyle("h", parent=styles["Heading2"], textColor=colors.HexColor("#0B1F3A"))
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm, topMargin=14 * mm,
-                            bottomMargin=14 * mm, title=f"Winfin Vaani call report {report['call']['id']}")
-    els: list[Any] = [Paragraph("WINFIN <font color='#2F6FDE'>Vaani</font> — Post-call report", styles["Title"])]
+                            bottomMargin=14 * mm, title=f"Winfin Ojji call report {report['call']['id']}")
+    els: list[Any] = [Paragraph("WINFIN <font color='#2F6FDE'>Ojji</font> — Post-call report", styles["Title"])]
     if report["simulated"]:
         els.append(Paragraph("<b>SIMULATION MODE</b> — not a real customer call. Speech timings simulated.", body))
     c = report["call"]
@@ -300,7 +300,7 @@ def report_pdf(report: dict[str, Any]) -> bytes:
             Paragraph("Transcript" + ("" if has_unicode else " (English translation; native script in JSON/CSV export)"), h)]
     for tr in report["transcript"]:
         text = tr["text"] if has_unicode else (tr["translation_en"] or (tr["text"] if tr["text"].isascii() else "[native script — see JSON export]"))
-        who = "Customer" if tr["speaker"] == "customer" else "Vaani (AI)"
+        who = "Customer" if tr["speaker"] == "customer" else "Ojji (AI)"
         els.append(Paragraph(f"<b>{who}</b> [{tr['language']}]{' (interrupted)' if tr['interrupted'] else ''}: "
                              f"{_esc(text)}", body))
     els.append(Spacer(1, 8))

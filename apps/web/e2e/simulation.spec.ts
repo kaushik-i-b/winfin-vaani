@@ -13,7 +13,7 @@ test.describe("Live Call Studio — simulation", () => {
     await page.getByTestId("start-call").click();
 
     // live transcript and audit stream populate while the call runs
-    await expect(page.getByTestId("transcript")).toContainText("VAANI (AI)", { ignoreCase: true });
+    await expect(page.getByTestId("transcript")).toContainText("OJJI (AI)", { ignoreCase: true });
     await expect(page.getByTestId("audit-console")).toContainText("CALL_CONNECTED");
     await expect(page.getByTestId("audit-console")).toContainText("AI_DISCLOSURE_DELIVERED");
 

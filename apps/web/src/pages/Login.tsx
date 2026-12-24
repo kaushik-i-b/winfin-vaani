@@ -30,14 +30,14 @@ export default function Login() {
       <div className="hero">
         <div>
           <div style={{ letterSpacing: ".24em", fontWeight: 700, color: "#fff" }}>WINFIN</div>
-          <div style={{ fontSize: 34, color: "#fff", fontWeight: 600 }}>Vaani</div>
+          <div style={{ fontSize: 34, lineHeight: 1.35, color: "#fff", fontWeight: 600 }}>Ojji</div>
           <div style={{ textTransform: "uppercase", letterSpacing: ".1em", fontSize: 12, color: "#8fa3c2" }}>AI Voice Intelligence</div>
         </div>
         <div style={{ maxWidth: 460, lineHeight: 1.6 }}>
           Multilingual AI voice assistant for loan conversations in Kannada, Gujarati, Hindi, Marathi and English —
           with consent checks, source-linked extraction, deterministic EMI tools and a hash-chained audit trail.
           <div style={{ marginTop: 14, fontSize: 12, color: "#8fa3c2" }}>
-            Vaani always discloses that it is an AI. Demo products and lenders are fictional.
+            Ojji always discloses that it is an AI. Demo products and lenders are fictional.
           </div>
         </div>
         <div style={{ fontSize: 11, color: "#6f86a8" }}>Winfin Technologies</div>

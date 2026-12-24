@@ -1,6 +1,6 @@
 # Exotel AgentStream setup (real phone calls)
 
-Vaani connects phone calls to its voice pipeline with Exotel's bidirectional media streaming
+Ojji connects phone calls to its voice pipeline with Exotel's bidirectional media streaming
 (AgentStream / Voicebot). The integration was built from Exotel's public reference
 (github.com/exotel/Agent-Stream) and is contract-tested. **Live verification is pending an Exotel
 account with AgentStream enabled.**
@@ -16,7 +16,7 @@ Console "Start call" (Phone, allowlisted number, operator confirmation)
        StatusCallbackEvents[]=answered, terminal · Record · TimeLimit
   ← Exotel dials the customer; on answer it opens the WebSocket:
        connected → start (stream_sid, call_sid, media format) → media (base64 PCM16) … → stop
-  → Vaani sends: media (PCM16 in 320-byte multiples), mark, clear (on barge-in)
+  → Ojji sends: media (PCM16 in 320-byte multiples), mark, clear (on barge-in)
   → Closing the WebSocket ends the call.
 ```
 
@@ -38,8 +38,8 @@ EXOTEL_API_TOKEN=...
 EXOTEL_CALLER_ID=0XXXXXXXXXX          # your ExoPhone
 EXOTEL_REGION=in                      # api.in.exotel.com (use sg for api.exotel.com)
 EXOTEL_SAMPLE_RATE=8000               # 8000 | 16000 | 24000
-PUBLIC_BASE_URL=https://vaani.example.in
-PUBLIC_WEBSOCKET_URL=wss://vaani.example.in
+PUBLIC_BASE_URL=https://ojji.example.in
+PUBLIC_WEBSOCKET_URL=wss://ojji.example.in
 WEBHOOK_SECRET=<random 32+ chars>
 ALLOWED_TEST_NUMBERS=+9198XXXXXXXX    # only these numbers can be dialled
 ENABLE_REAL_CALLS=true
@@ -48,7 +48,7 @@ ENABLE_RECORDING=false                # true only with customer recording consen
 
 Keep `ENABLE_BULK_CALLS=false` until single calls are verified.
 
-## Safety gates (all must pass before Vaani dials)
+## Safety gates (all must pass before Ojji dials)
 
 1. `ENABLE_REAL_CALLS=true`, and the user has the `calls:real` permission (admin/supervisor).
 2. The operator ticks the confirmation in Live Call Studio (`confirm_real_call=true`).

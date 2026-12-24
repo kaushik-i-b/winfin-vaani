@@ -676,7 +676,7 @@ class ConversationEngine:
         lang = LANGUAGES[self.lang]
         facts = self.tools.product_facts()
         return (
-            "You are Vaani, an AI voice assistant from Winfin Technologies speaking on a phone call on behalf of "
+            "You are Ojji, an AI voice assistant from Winfin Technologies speaking on a phone call on behalf of "
             f"the lender '{p['lender']}'. You have ALREADY disclosed that you are an AI. Never claim to be human or a "
             "bank employee.\n"
             f"Speak {lang.name} the way people in India actually talk on the phone: short, warm, natural, "

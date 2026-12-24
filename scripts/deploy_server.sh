@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# One-command setup of Winfin Vaani on a fresh Ubuntu 22.04/24.04 server (arm64 or amd64),
+# One-command setup of Winfin Ojji on a fresh Ubuntu 22.04/24.04 server (arm64 or amd64),
 # e.g. an Oracle Cloud Always Free Ampere A1 VM. Run from the repository checkout:
 #
-#   sudo DOMAIN=vaani.example.in EMAIL=you@example.in ./scripts/deploy_server.sh   # HTTPS (needed for Exotel)
+#   sudo DOMAIN=ojji.example.in EMAIL=you@example.in ./scripts/deploy_server.sh   # HTTPS (needed for Exotel)
 #   sudo ./scripts/deploy_server.sh                                                # HTTP on port 80 only
 #
 # What it does (idempotent; safe to re-run, e.g. after `git pull`):
@@ -79,7 +79,7 @@ create_env() {
   cp .env.example .env
   chmod 600 .env
   local demo_password
-  demo_password="Vaani-$(openssl rand -hex 6)"
+  demo_password="Ojji-$(openssl rand -hex 6)"
   set_kv APP_ENV production
   set_kv APP_MODE simulation
   set_kv JWT_SECRET "$(openssl rand -hex 32)"

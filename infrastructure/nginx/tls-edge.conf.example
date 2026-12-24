@@ -2,9 +2,9 @@
 # Exotel AgentStream needs a publicly reachable wss:// URL with a valid certificate.
 server {
   listen 443 ssl http2;
-  server_name vaani.example.in;
-  ssl_certificate     /etc/letsencrypt/live/vaani.example.in/fullchain.pem;
-  ssl_certificate_key /etc/letsencrypt/live/vaani.example.in/privkey.pem;
+  server_name ojji.example.in;
+  ssl_certificate     /etc/letsencrypt/live/ojji.example.in/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/ojji.example.in/privkey.pem;
   ssl_protocols TLSv1.2 TLSv1.3;
   add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
 
@@ -19,4 +19,4 @@ server {
     proxy_read_timeout 3600s;
   }
 }
-server { listen 80; server_name vaani.example.in; return 301 https://$host$request_uri; }
+server { listen 80; server_name ojji.example.in; return 301 https://$host$request_uri; }

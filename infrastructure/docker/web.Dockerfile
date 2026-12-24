@@ -1,4 +1,4 @@
-# Winfin Vaani web console: static build served by nginx, which also proxies /api and /ws to the API.
+# Winfin Ojji web console: static build served by nginx, which also proxies /api and /ws to the API.
 ARG NODE_IMAGE=node:22-alpine
 ARG NGINX_IMAGE=nginx:1.27-alpine
 FROM ${NODE_IMAGE} AS build

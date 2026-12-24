@@ -1,6 +1,6 @@
 # Architecture
 
-Vaani is a **modular monolith**: one deployable backend with strict package boundaries, so parts (media,
+Ojji is a **modular monolith**: one deployable backend with strict package boundaries, so parts (media,
 workflows) can be split out later without rewriting.
 
 ```

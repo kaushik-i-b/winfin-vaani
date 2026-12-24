@@ -76,14 +76,14 @@ def create_token(p: Principal) -> str:
     payload = {
         "sub": p.user_id, "tid": p.tenant_id, "email": p.email, "name": p.name, "role": p.role,
         "perms": sorted(p.permissions), "iat": int(now.timestamp()),
-        "exp": int((now + timedelta(minutes=s.jwt_ttl_minutes)).timestamp()), "iss": "winfin-vaani",
+        "exp": int((now + timedelta(minutes=s.jwt_ttl_minutes)).timestamp()), "iss": "winfin-ojji",
     }
     return jwt.encode(payload, s.jwt_secret, algorithm="HS256")
 
 
 def decode_token(token: str) -> Principal:
     s = get_settings()
-    d = jwt.decode(token, s.jwt_secret, algorithms=["HS256"], issuer="winfin-vaani")
+    d = jwt.decode(token, s.jwt_secret, algorithms=["HS256"], issuer="winfin-ojji")
     return Principal(d["sub"], d["tid"], d["email"], d["name"], d["role"], frozenset(d.get("perms", [])))
 
 

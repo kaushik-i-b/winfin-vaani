@@ -38,7 +38,7 @@ Known provider limitations:
   The UI therefore shows partials only in simulation.
 - Exotel AgentStream does not expose a live warm transfer to a human. A "transfer" queues a **priority
   human-executive callback**, and the AI tells the customer so.
-- Pipecat 1.18 was used only as a protocol reference. The pipeline is Vaani's own (`packages/voice-core`).
+- Pipecat 1.18 was used only as a protocol reference. The pipeline is Ojji's own (`packages/voice-core`).
 - Docs hosts `docs.sarvam.ai` and `developer.exotel.com` were not reachable from the build environment.
   Contracts were taken from the official SDKs and Exotel's public GitHub reference instead.
 
