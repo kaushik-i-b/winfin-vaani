@@ -1,0 +1,44 @@
+# Rendered by the nginx image's envsubst at start-up. Only defined environment variables
+# (API_UPSTREAM) are substituted; nginx runtime variables such as $host are left intact.
+map $http_upgrade $connection_upgrade { default upgrade; '' close; }
+
+server {
+  listen 80;
+  server_name _;
+  server_tokens off;
+  client_max_body_size 10m;
+
+  add_header X-Content-Type-Options nosniff always;
+  add_header X-Frame-Options DENY always;
+  add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+  root /usr/share/nginx/html;
+
+  location /api/ {
+    proxy_pass http://${API_UPSTREAM};
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 120s;
+  }
+
+  # Live dashboard, browser voice and Exotel AgentStream media (bidirectional, long-lived).
+  location /ws/ {
+    proxy_pass http://${API_UPSTREAM};
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection $connection_upgrade;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_read_timeout 3600s;
+    proxy_send_timeout 3600s;
+    proxy_buffering off;
+  }
+
+  # Prometheus scrapes the API directly on the internal network.
+  location = /metrics { return 404; }
+
+  location /assets/ { expires 30d; add_header Cache-Control "public, immutable"; try_files $uri =404; }
+  location / { try_files $uri /index.html; }
+}
